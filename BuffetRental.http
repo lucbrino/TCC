@@ -1,0 +1,90 @@
+@BuffetRental_HostAddress = http://localhost:5000
+@token = seu_jwt_token_aqui
+
+### 1. Autenticação (Obter Token JWT)
+POST {{BuffetRental_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@buffet.com",
+  "password": "admin123"
+}
+
+### 1.1 Verificar Sessão Atual com JWT
+GET {{BuffetRental_HostAddress}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### 2. Cadastrar Cliente (com CPF e Endereço)
+POST {{BuffetRental_HostAddress}}/api/clientes
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome": "Maria Silva",
+  "email": "maria.silva@exemplo.com",
+  "celular": "+5511987654321",
+  "cpf": "12345678901",
+  "dataNascimento": "1990-05-15",
+  "observacao": "Cliente preferencial",
+  "cep": "01310100",
+  "logradouro": "Avenida Paulista",
+  "numero": "1000",
+  "complemento": "Apto 42",
+  "cidade": "São Paulo",
+  "estado": "SP"
+}
+
+### 3. Cadastrar Cliente (Pessoa Jurídica com CNPJ)
+POST {{BuffetRental_HostAddress}}/api/clientes
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome": "Eventos e Festas Ltda",
+  "email": "contato@eventosfestas.com",
+  "celular": "11987654321",
+  "cnpj": "12345678000199",
+  "dataNascimento": "2010-08-20",
+  "observacao": "Empresa parceira",
+  "cep": "04571010",
+  "logradouro": "Rua Funchal",
+  "numero": "200",
+  "cidade": "São Paulo",
+  "estado": "SP"
+}
+
+### 4. Listar Todos os Clientes
+GET {{BuffetRental_HostAddress}}/api/clientes
+Authorization: Bearer {{token}}
+
+### 5. Buscar Clientes por Termo (Nome, Documento ou Email)
+GET {{BuffetRental_HostAddress}}/api/clientes?busca=Maria
+Authorization: Bearer {{token}}
+
+### 6. Buscar Cliente por ID
+GET {{BuffetRental_HostAddress}}/api/clientes/1
+Authorization: Bearer {{token}}
+
+### 7. Atualizar Cliente
+PUT {{BuffetRental_HostAddress}}/api/clientes/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome": "Maria Silva Atualizada",
+  "email": "maria.silva@exemplo.com",
+  "celular": "+5511987654321",
+  "cpf": "12345678901",
+  "dataNascimento": "1990-05-15",
+  "observacao": "Cliente atualizado",
+  "cep": "01310100",
+  "logradouro": "Avenida Paulista",
+  "numero": "1050",
+  "complemento": "Apto 84",
+  "cidade": "São Paulo",
+  "estado": "SP"
+}
+
+### 8. Excluir Cliente
+DELETE {{BuffetRental_HostAddress}}/api/clientes/1
+Authorization: Bearer {{token}}
