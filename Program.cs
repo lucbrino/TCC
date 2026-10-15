@@ -5,7 +5,17 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
+using BuffetRental.Repositories;
+using BuffetRental.Repositories.Interfaces;
+using BuffetRental.Services;
+using BuffetRental.Services.Interfaces;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// ========== Dependency Injection ==========
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
+builder.Services.AddScoped<IClienteService, ClienteService>();
 
 // ========== Entity Framework Core ==========
 builder.Services.AddDbContext<AppDbContext>(options =>

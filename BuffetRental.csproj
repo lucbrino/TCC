@@ -20,4 +20,11 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="BuffetRental.Tests\**" />
+    <Content Remove="BuffetRental.Tests\**" />
+    <EmbeddedResource Remove="BuffetRental.Tests\**" />
+    <None Remove="BuffetRental.Tests\**" />
+  </ItemGroup>
+
 </Project>

@@ -1,10 +1,9 @@
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 using BuffetRental.DTOs;
+using BuffetRental.Exceptions;
+using BuffetRental.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
 
 namespace BuffetRental.Controllers
 {
@@ -12,56 +11,33 @@ namespace BuffetRental.Controllers
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
     {
-        private readonly IConfiguration _configuration;
+        private readonly IAuthService _authService;
 
-        public AuthController(IConfiguration configuration)
+        public AuthController(IAuthService authService)
         {
-            _configuration = configuration;
+            _authService = authService;
         }
 
         [HttpPost("login")]
+        [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public IActionResult Login([FromBody] LoginRequest request)
         {
-            var adminEmail = _configuration["AdminCredentials:Email"] ?? "admin@buffet.com";
-            var adminPassword = _configuration["AdminCredentials:Password"] ?? "admin123";
-
-            if (request.Email != adminEmail || request.Password != adminPassword)
+            try
             {
-                return Unauthorized(new { message = "E-mail ou senha inválidos." });
+                var response = _authService.Authenticate(request);
+                return Ok(response);
             }
-
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(_configuration["Jwt:Secret"] ?? "DevelopmentSecretKey_Minimum32Characters!");
-            var expiration = DateTime.UtcNow.AddHours(8);
-
-            var tokenDescriptor = new SecurityTokenDescriptor
+            catch (UnauthorizedException ex)
             {
-                Subject = new ClaimsIdentity(new[]
-                {
-                    new Claim(ClaimTypes.Email, request.Email),
-                    new Claim(ClaimTypes.Role, "Admin"),
-                    new Claim(ClaimTypes.Name, "Administrador")
-                }),
-                Expires = expiration,
-                Issuer = _configuration["Jwt:Issuer"],
-                Audience = _configuration["Jwt:Audience"],
-                SigningCredentials = new SigningCredentials(
-                    new SymmetricSecurityKey(key),
-                    SecurityAlgorithms.HmacSha256Signature)
-            };
-
-            var token = tokenHandler.CreateToken(tokenDescriptor);
-
-            return Ok(new LoginResponse
-            {
-                Token = tokenHandler.WriteToken(token),
-                Expiration = expiration,
-                Username = "Administrador"
-            });
+                return Unauthorized(new { message = ex.Message });
+            }
         }
 
         [HttpGet("me")]
         [Authorize]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public IActionResult GetCurrentUser()
         {
             var email = User.FindFirstValue(ClaimTypes.Email) ?? "admin@buffet.com";
@@ -71,8 +47,8 @@ namespace BuffetRental.Controllers
             return Ok(new
             {
                 username = name,
-                email = email,
-                role = role,
+                email,
+                role,
                 isAuthenticated = true
             });
         }

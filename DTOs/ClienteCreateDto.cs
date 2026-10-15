@@ -21,41 +21,67 @@ namespace BuffetRental.DTOs
 
         public string? Cnpj { get; set; }
 
-        [Required(ErrorMessage = "A data de nascimento é obrigatória.")]
         public DateOnly? DataNascimento { get; set; }
 
         public string? Observacao { get; set; }
 
-        // Campos de endereço (obrigatórios)
-        [Required(ErrorMessage = "O CEP é obrigatório.")]
-        [RegularExpression(@"^[0-9]{8}$", ErrorMessage = "O CEP deve conter exatamente 8 dígitos numéricos.")]
-        public string Cep { get; set; } = string.Empty;
+        // Campos de endereço da tela
+        public string? Cep { get; set; }
 
-        [Required(ErrorMessage = "O logradouro é obrigatório.")]
-        [StringLength(200, ErrorMessage = "O logradouro deve ter no máximo 200 caracteres.")]
-        public string Logradouro { get; set; } = string.Empty;
+        public string? Logradouro { get; set; }
 
-        [Required(ErrorMessage = "O número é obrigatório.")]
-        [StringLength(20, ErrorMessage = "O número deve ter no máximo 20 caracteres.")]
-        public string Numero { get; set; } = string.Empty;
+        public string? Numero { get; set; }
 
-        [StringLength(100, ErrorMessage = "O complemento deve ter no máximo 100 caracteres.")]
         public string? Complemento { get; set; }
 
-        [Required(ErrorMessage = "A cidade é obrigatória.")]
-        [StringLength(100, ErrorMessage = "A cidade deve ter no máximo 100 caracteres.")]
-        public string Cidade { get; set; } = string.Empty;
+        public string? Cidade { get; set; }
 
-        [Required(ErrorMessage = "O estado (UF) é obrigatório.")]
-        [StringLength(2, MinimumLength = 2, ErrorMessage = "O estado deve conter a sigla UF de 2 caracteres (ex: SP, RJ).")]
-        public string Estado { get; set; } = string.Empty;
+        public string? Estado { get; set; }
+
+        public string? EnderecoCliente { get; set; }
+
+        public string ObterEnderecoFormatado()
+        {
+            if (!string.IsNullOrWhiteSpace(EnderecoCliente))
+            {
+                return EnderecoCliente.Trim();
+            }
+
+            var parts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(Logradouro))
+            {
+                var street = Logradouro.Trim();
+                if (!string.IsNullOrWhiteSpace(Numero))
+                {
+                    street += $", {Numero.Trim()}";
+                }
+                if (!string.IsNullOrWhiteSpace(Complemento))
+                {
+                    street += $" - {Complemento.Trim()}";
+                }
+                parts.Add(street);
+            }
+
+            if (!string.IsNullOrWhiteSpace(Cidade) && !string.IsNullOrWhiteSpace(Estado))
+            {
+                parts.Add($"{Cidade.Trim()} - {Estado.Trim().ToUpperInvariant()}");
+            }
+
+            if (!string.IsNullOrWhiteSpace(Cep))
+            {
+                var cleanCep = Regex.Replace(Cep, @"\D", "");
+                parts.Add($"CEP {cleanCep}");
+            }
+
+            return parts.Count > 0 ? string.Join(", ", parts) : string.Empty;
+        }
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             var cleanCpf = string.IsNullOrWhiteSpace(Cpf) ? null : Regex.Replace(Cpf, @"\D", "");
             var cleanCnpj = string.IsNullOrWhiteSpace(Cnpj) ? null : Regex.Replace(Cnpj, @"\D", "");
 
-            // Regra de exclusividade de documento
+            // Regra de exclusividade de documento: CPF ou CNPJ obrigatório, mas não ambos
             if (string.IsNullOrEmpty(cleanCpf) && string.IsNullOrEmpty(cleanCnpj))
             {
                 yield return new ValidationResult(

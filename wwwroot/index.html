@@ -3,44 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Plataforma de Gestão e Aluguel de Itens para Buffet e Eventos. Acesso exclusivo para administradores.">
-    <title>Buffet Rental — Plataforma Administrativa</title>
+    <meta name="description" content="Plataforma Profissional de Gestão e Aluguel de Itens para Buffet e Eventos.">
+    <title>Buffet Rental — Gestão & Locação para Buffet</title>
     
-    <!-- Google Fonts -->
+    <!-- Tipografia Profissional Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     
+    <!-- Design System Neutro -->
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <!-- Contêiner de Notificações Toast -->
+    <!-- Notificações Toast -->
     <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-    <!-- ====================================================
-         TELA 1: LOGIN ADMINISTRATIVO (COM JWT)
-         ==================================================== -->
-    <main id="authWrapper" class="auth-wrapper">
-        <section class="auth-card" aria-label="Formulário de Login">
+    <!-- ==========================================================================
+         TELA 1: LOGIN ADMINISTRATIVO
+         ========================================================================== -->
+    <div id="authWrapper" class="auth-wrapper">
+        <div class="auth-card">
             <div class="auth-header">
-                <div class="logo-badge" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <div class="auth-badge-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                     </svg>
                 </div>
                 <h1 class="auth-title">Buffet Rental</h1>
-                <p class="auth-subtitle">Acesse com suas credenciais de administrador</p>
+                <p class="auth-subtitle">Acesso administrativo ao sistema de gestão</p>
             </div>
 
             <form id="loginForm" autocomplete="on">
                 <div class="form-group">
-                    <label for="loginEmail" class="form-label">E-mail do Administrador</label>
+                    <label for="loginEmail" class="form-label">E-mail Corporativo</label>
                     <div class="input-container">
                         <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
                         </svg>
-                        <input type="email" id="loginEmail" class="form-input" placeholder="admin@buffet.com" value="admin@buffet.com" required autofocus>
+                        <input type="email" id="loginEmail" class="form-input has-icon" placeholder="admin@buffet.com" value="admin@buffet.com" required autofocus>
                     </div>
                 </div>
 
@@ -50,201 +51,781 @@
                         <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
                         </svg>
-                        <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" value="admin123" required>
+                        <input type="password" id="loginPassword" class="form-input has-icon" placeholder="••••••••" value="admin123" required>
                     </div>
                 </div>
 
                 <button type="submit" id="btnLoginSubmit" class="btn btn-primary btn-full">
-                    <span id="loginBtnSpinner" class="spinner" style="display: none;"></span>
-                    <span id="loginBtnText">Entrar na Plataforma</span>
+                    <span id="loginBtnText">Acessar Plataforma</span>
                 </button>
             </form>
 
-            <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border-color); text-align: center;">
-                <p style="font-size: 0.8rem; color: var(--text-dim);">
-                    Segurança reforçada por <strong>JSON Web Token (JWT)</strong>
-                </p>
+            <div class="auth-demo-tip">
+                <strong>Ambiente de Demonstração & Teste</strong><br>
+                Credenciais padrão: <code>admin@buffet.com</code> / <code>admin123</code>
             </div>
-        </section>
-    </main>
+        </div>
+    </div>
 
-    <!-- ====================================================
-         TELA 2: ÁREA ADMINISTRATIVA (APÓS LOGIN)
-         ==================================================== -->
-    <div id="dashboardWrapper" class="dashboard-wrapper">
+    <!-- ==========================================================================
+         TELA 2: ÁREA PRINCIPAL AUTENTICADA (TABS / SPA)
+         ========================================================================== -->
+    <div id="dashboardWrapper" class="app-layout" style="display: none;">
         <!-- Top Navbar -->
-        <header class="navbar">
-            <div class="nav-brand">
-                <span class="nav-brand-title brand-font">Buffet Rental</span>
-                <span class="nav-brand-badge">PAINEL ADM</span>
-            </div>
+        <header class="top-navbar">
+            <div class="nav-container">
+                <div class="nav-left">
+                    <a href="#" class="nav-brand" id="brandHomeLink">
+                        <div class="nav-brand-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+                            </svg>
+                        </div>
+                        <span>Buffet Rental</span>
+                        <span class="nav-tag">Admin</span>
+                    </a>
 
-            <div class="nav-user">
-                <div class="user-badge">
-                    <div class="user-avatar" id="navAvatar">A</div>
-                    <div>
-                        <div id="navUserDisplay" style="font-weight: 600; color: var(--text-main);">Administrador</div>
-                        <div style="font-size: 0.75rem; color: var(--text-dim);">Sessão Ativa (JWT)</div>
-                    </div>
+                    <!-- Navegação por Abas do Sistema -->
+                    <nav class="nav-tabs" aria-label="Módulos Principais">
+                        <button class="nav-tab-btn active" data-tab="tabDashboard" id="tabBtnDashboard">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+                                <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+                                <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+                                <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+                            </svg>
+                            Visão Geral
+                        </button>
+
+                        <button class="nav-tab-btn" data-tab="tabClientes" id="tabBtnClientes">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                            </svg>
+                            Clientes
+                        </button>
+
+                        <button class="nav-tab-btn" data-tab="tabItens" id="tabBtnItens">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                            </svg>
+                            Acervo & Itens
+                        </button>
+
+                        <button class="nav-tab-btn" data-tab="tabOrcamentos" id="tabBtnOrcamentos">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                            </svg>
+                            Orçamentos
+                        </button>
+
+                        <button class="nav-tab-btn" data-tab="tabFaturamento" id="tabBtnFaturamento">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6H2.25m0 0v10.5m0-10.5h19.5m0 0a.75.75 0 01.75.75v.75m0-1.5H3.75m18 0a.75.75 0 01.75.75v10.5a.75.75 0 01-.75.75H3.75a.75.75 0 01-.75-.75V7.5a.75.75 0 01.75-.75h18z" />
+                            </svg>
+                            Faturamento
+                        </button>
+                    </nav>
                 </div>
-                <button id="btnLogout" class="btn-logout" title="Sair da plataforma">
-                    Sair
-                </button>
+
+                <div class="nav-right">
+                    <div class="backend-indicator" id="apiStatusBadge" title="Modo operacional">
+                        <span class="status-dot active" id="apiStatusDot"></span>
+                        <span id="apiStatusText">Modo Demonstração Ativo</span>
+                    </div>
+
+                    <div class="user-profile">
+                        <div class="user-avatar" id="navAvatar">A</div>
+                        <span id="navUserDisplay" class="font-semibold">Administrador</span>
+                    </div>
+
+                    <button id="btnLogout" class="btn btn-outline btn-sm" title="Encerrar sessão">
+                        Sair
+                    </button>
+                </div>
             </div>
         </header>
 
-        <!-- Conteúdo Principal -->
-        <main class="main-container">
-            <header class="page-header">
-                <div>
-                    <h2 class="page-title">Cadastro e Gestão de Clientes</h2>
-                    <p class="page-description">Gerencie a carteira de clientes com validação de documentos e endereços.</p>
-                </div>
-            </header>
+        <!-- Conteúdo Principal Dinâmico -->
+        <main class="main-wrapper">
 
-            <div class="content-grid">
-                <!-- Coluna Esquerda: Formulário de Cadastro -->
-                <section class="card" aria-label="Novo Cadastro">
-                    <h3 class="card-title">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 75.875A3.375 3.375 0 0015.625 2.5h-7.25A3.375 3.375 0 005 5.875v12.25A3.375 3.375 0 008.375 21.5h7.25A3.375 3.375 0 0019 18.125V7.5zM12 9v6m3-3H9" />
-                        </svg>
-                        Novo Cliente
-                    </h3>
-                    <p class="card-subtitle">Preencha os dados cadastrais do cliente</p>
-
-                    <form id="clienteForm">
-                        <!-- Alternador PF / PJ -->
-                        <div class="doc-toggle">
-                            <div id="btnTogglePf" class="doc-toggle-btn active">Pessoa Física (CPF)</div>
-                            <div id="btnTogglePj" class="doc-toggle-btn">Pessoa Jurídica (CNPJ)</div>
-                        </div>
-
-                        <!-- Nome Completo ou Razão Social -->
-                        <div class="form-group">
-                            <label for="inputNome" class="form-label">Nome Completo / Razão Social <span class="required">*</span></label>
-                            <input type="text" id="inputNome" class="form-input no-icon" placeholder="Ex: Maria Silva Eventos" required>
-                        </div>
-
-                        <!-- Documento (CPF / CNPJ com máscara) -->
-                        <div class="form-group">
-                            <label id="labelDocumento" for="inputDocumento" class="form-label">CPF <span class="required">*</span></label>
-                            <input type="text" id="inputDocumento" class="form-input no-icon" placeholder="000.000.000-00" required>
-                        </div>
-
-                        <!-- E-mail e Celular -->
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="inputEmail" class="form-label">E-mail <span class="required">*</span></label>
-                                <input type="email" id="inputEmail" class="form-input no-icon" placeholder="cliente@exemplo.com" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="inputCelular" class="form-label">Celular <span class="required">*</span></label>
-                                <input type="tel" id="inputCelular" class="form-input no-icon" placeholder="(11) 99999-9999" required>
-                            </div>
-                        </div>
-
-                        <!-- Data de Nascimento (Obrigatória) -->
-                        <div class="form-group">
-                            <label for="inputDataNascimento" class="form-label">Data de Nascimento / Fundação <span class="required">*</span></label>
-                            <input type="date" id="inputDataNascimento" class="form-input no-icon" required>
-                        </div>
-
-                        <!-- Seção de Endereço (Obrigatório) -->
-                        <div class="section-divider">Endereço <span class="required">*</span></div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="inputCep" class="form-label">CEP <span class="required">*</span> <span style="font-size: 0.75rem; color: var(--primary); font-weight: normal;">(busca automática)</span></label>
-                                <input type="text" id="inputCep" class="form-input no-icon" placeholder="00000-000" maxlength="9" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="inputEstado" class="form-label">Estado (UF) <span class="required">*</span></label>
-                                <input type="text" id="inputEstado" class="form-input no-icon" placeholder="SP" maxlength="2" required>
-                            </div>
-                        </div>
-
-                        <div class="form-row-3">
-                            <div class="form-group">
-                                <label for="inputLogradouro" class="form-label">Logradouro <span class="required">*</span></label>
-                                <input type="text" id="inputLogradouro" class="form-input no-icon" placeholder="Rua / Avenida" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="inputNumero" class="form-label">Número <span class="required">*</span></label>
-                                <input type="text" id="inputNumero" class="form-input no-icon" placeholder="123" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="inputComplemento" class="form-label">Compl.</label>
-                                <input type="text" id="inputComplemento" class="form-input no-icon" placeholder="Apto">
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="inputCidade" class="form-label">Cidade <span class="required">*</span></label>
-                            <input type="text" id="inputCidade" class="form-input no-icon" placeholder="São Paulo" required>
-                        </div>
-
-                        <!-- Observações -->
-                        <div class="form-group">
-                            <label for="inputObservacao" class="form-label">Observações</label>
-                            <textarea id="inputObservacao" class="form-textarea" placeholder="Informações adicionais do cliente..."></textarea>
-                        </div>
-
-                        <button type="submit" id="btnSubmitCliente" class="btn btn-primary btn-full">
-                            Cadastrar Cliente
+            <!-- ==============================================================
+                 ABA 1: VISÃO GERAL / DASHBOARD
+                 ============================================================== -->
+            <section id="tabDashboard" class="tab-pane active">
+                <header class="page-header">
+                    <div>
+                        <h2 class="page-title">Painel de Controle</h2>
+                        <p class="page-desc">Visão consolidada das operações, acervo disponível e orçamentos em andamento.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary btn-sm" id="btnResetDemoData" title="Recarrega dados de teste para visualização completa">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                            </svg>
+                            Restaurar Dados de Teste
                         </button>
-                    </form>
-                </section>
+                        <button class="btn btn-primary btn-sm" id="btnQuickNewQuote">
+                            + Novo Orçamento
+                        </button>
+                    </div>
+                </header>
 
-                <!-- Coluna Direita: Tabela de Clientes Cadastrados -->
-                <section class="card" aria-label="Lista de Clientes">
-                    <div class="table-toolbar">
-                        <div>
-                            <h3 class="card-title">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                <!-- Cards KPI -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Orçamentos Ativos</span>
+                            <div class="kpi-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12" />
                                 </svg>
-                                Clientes Cadastrados
-                            </h3>
-                            <span id="clientesCount" class="badge-doc" style="margin-top: 4px;">0 clientes</span>
-                        </div>
-
-                        <div class="search-box">
-                            <div class="input-container">
-                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                                </svg>
-                                <input type="text" id="inputSearch" class="form-input" placeholder="Buscar por nome, e-mail ou documento...">
                             </div>
                         </div>
+                        <div class="kpi-value" id="kpiActiveQuotes">0</div>
+                        <div class="kpi-meta">
+                            <span id="kpiQuotesValue">R$ 0,00</span> em negociação
+                        </div>
                     </div>
 
-                    <div class="table-responsive">
-                        <table class="custom-table">
-                            <thead>
-                                <tr>
-                                    <th>Cliente</th>
-                                    <th>Documento</th>
-                                    <th>Contato</th>
-                                    <th>Endereço</th>
-                                    <th style="text-align: right;">Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody id="clientesTableBody">
-                                <!-- Preenchido dinamicamente via JS -->
-                            </tbody>
-                        </table>
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Carteira de Clientes</span>
+                            <div class="kpi-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value" id="kpiTotalClients">0</div>
+                        <div class="kpi-meta">
+                            <span id="kpiClientsPfPj">0 PF • 0 PJ</span> cadastrados
+                        </div>
                     </div>
-                </section>
-            </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Peças em Acervo</span>
+                            <div class="kpi-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value" id="kpiTotalItems">0</div>
+                        <div class="kpi-meta">
+                            <span id="kpiAvailableRate">0%</span> disponível para locação
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Faturamento Total</span>
+                            <div class="kpi-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value" id="kpiTotalInvoiced">R$ 0,00</div>
+                        <div class="kpi-meta">
+                            <span id="kpiInvoicesCount">0</span> faturas geradas
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <!-- Coluna Principal: Próximas Saídas e Devoluções de Eventos -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">Agenda de Locações & Devoluções</h3>
+                                <p class="card-subtitle">Eventos com entrega ou recolhimento agendado</p>
+                            </div>
+                            <button class="btn btn-outline btn-sm" id="btnGoToQuotes">Ver Todos</button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Cód. / Evento</th>
+                                        <th>Cliente</th>
+                                        <th>Período</th>
+                                        <th>Valor</th>
+                                        <th>Status</th>
+                                        <th style="text-align: right;">Ação</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboardScheduleTableBody">
+                                    <!-- Renderizado dinamicamente via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Coluna Secundária: Itens Mais Procurados do Acervo -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">Categorias do Acervo</h3>
+                                <p class="card-subtitle">Distribuição das peças cadastradas</p>
+                            </div>
+                            <button class="btn btn-outline btn-sm" id="btnGoToItems">Gerenciar</button>
+                        </div>
+
+                        <div id="dashboardCategoriesList" style="display: flex; flex-direction: column; gap: 14px;">
+                            <!-- Renderizado dinamicamente via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==============================================================
+                 ABA 2: CLIENTES (PESSOA FÍSICA & JURÍDICA)
+                 ============================================================== -->
+            <section id="tabClientes" class="tab-pane" style="display: none;">
+                <header class="page-header">
+                    <div>
+                        <h2 class="page-title">Gestão de Clientes</h2>
+                        <p class="page-desc">Cadastre e administre locatários individuais e empresas contratantes de buffet.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary btn-sm" id="btnOpenNewClientModal">
+                            + Novo Cliente
+                        </button>
+                    </div>
+                </header>
+
+                <div class="table-toolbar">
+                    <div class="search-box">
+                        <div class="input-container">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                            <input type="text" id="inputClientSearch" class="form-input has-icon" placeholder="Buscar por nome, documento ou e-mail...">
+                        </div>
+                    </div>
+
+                    <div class="filters-group">
+                        <button class="btn btn-secondary btn-sm active" data-client-filter="all">Todos</button>
+                        <button class="btn btn-secondary btn-sm" data-client-filter="pf">Pessoa Física (CPF)</button>
+                        <button class="btn btn-secondary btn-sm" data-client-filter="pj">Pessoa Jurídica (CNPJ)</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Cliente / Razão Social</th>
+                                <th>Tipo / Documento</th>
+                                <th>Contato</th>
+                                <th>Localidade</th>
+                                <th>Histórico</th>
+                                <th style="text-align: right;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientsTableBody">
+                            <!-- Preenchido dinamicamente via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ==============================================================
+                 ABA 3: ACERVO & CATÁLOGO DE ITENS
+                 ============================================================== -->
+            <section id="tabItens" class="tab-pane" style="display: none;">
+                <header class="page-header">
+                    <div>
+                        <h2 class="page-title">Acervo de Itens de Buffet</h2>
+                        <p class="page-desc">Controle de inventário, louças, taças, talheres, réchauds e mobiliário para locação.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary btn-sm" id="btnOpenNewItemModal">
+                            + Novo Item de Acervo
+                        </button>
+                    </div>
+                </header>
+
+                <div class="table-toolbar">
+                    <div class="search-box">
+                        <div class="input-container">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                            <input type="text" id="inputItemSearch" class="form-input has-icon" placeholder="Buscar peça por código ou nome...">
+                        </div>
+                    </div>
+
+                    <div class="filters-group" id="itemCategoryFilters">
+                        <button class="btn btn-secondary btn-sm active" data-category="all">Todas as Peças</button>
+                        <button class="btn btn-secondary btn-sm" data-category="Louças & Pratos">Louças</button>
+                        <button class="btn btn-secondary btn-sm" data-category="Taças & Copos">Taças & Copos</button>
+                        <button class="btn btn-secondary btn-sm" data-category="Talheres">Talheres</button>
+                        <button class="btn btn-secondary btn-sm" data-category="Réchauds & Prataria">Réchauds</button>
+                        <button class="btn btn-secondary btn-sm" data-category="Toalhas & Tecidos">Toalhas</button>
+                        <button class="btn btn-secondary btn-sm" data-category="Mobiliário">Mobiliário</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Descrição da Peça</th>
+                                <th>Categoria</th>
+                                <th>Estoque Total</th>
+                                <th>Em Locação</th>
+                                <th>Disponível</th>
+                                <th>Diária Unitária</th>
+                                <th style="text-align: right;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsTableBody">
+                            <!-- Preenchido dinamicamente via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ==============================================================
+                 ABA 4: ORÇAMENTOS (QUOTES)
+                 ============================================================== -->
+            <section id="tabOrcamentos" class="tab-pane" style="display: none;">
+                <header class="page-header">
+                    <div>
+                        <h2 class="page-title">Gestão de Orçamentos</h2>
+                        <p class="page-desc">Elabore simulações, reserve peças por período de evento e aprove cotações.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary btn-sm" id="btnOpenNewQuoteModal">
+                            + Elaborar Orçamento
+                        </button>
+                    </div>
+                </header>
+
+                <div class="table-toolbar">
+                    <div class="search-box">
+                        <div class="input-container">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                            <input type="text" id="inputQuoteSearch" class="form-input has-icon" placeholder="Buscar por número do orçamento ou cliente...">
+                        </div>
+                    </div>
+
+                    <div class="filters-group" id="quoteStatusFilters">
+                        <button class="btn btn-secondary btn-sm active" data-quote-status="all">Todos</button>
+                        <button class="btn btn-secondary btn-sm" data-quote-status="Pending">Pendentes</button>
+                        <button class="btn btn-secondary btn-sm" data-quote-status="Approved">Aprovados</button>
+                        <button class="btn btn-secondary btn-sm" data-quote-status="Invoiced">Faturados</button>
+                        <button class="btn btn-secondary btn-sm" data-quote-status="Rejected">Recusados</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Orçamento</th>
+                                <th>Cliente</th>
+                                <th>Período do Evento</th>
+                                <th>Dias</th>
+                                <th>Qtd. Itens</th>
+                                <th>Valor Total</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quotesTableBody">
+                            <!-- Preenchido dinamicamente via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ==============================================================
+                 ABA 5: FATURAMENTO & CONTRATOS (INVOICES)
+                 ============================================================== -->
+            <section id="tabFaturamento" class="tab-pane" style="display: none;">
+                <header class="page-header">
+                    <div>
+                        <h2 class="page-title">Faturamento & Contratos de Locação</h2>
+                        <p class="page-desc">Emissão de faturas, recibos e termos de entrega/devolução conferidos para eventos.</p>
+                    </div>
+                </header>
+
+                <div class="table-toolbar">
+                    <div class="search-box">
+                        <div class="input-container">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                            <input type="text" id="inputInvoiceSearch" class="form-input has-icon" placeholder="Buscar por número da fatura ou cliente...">
+                        </div>
+                    </div>
+
+                    <div class="filters-group" id="invoiceStatusFilters">
+                        <button class="btn btn-secondary btn-sm active" data-invoice-status="all">Todas</button>
+                        <button class="btn btn-secondary btn-sm" data-invoice-status="Open">Abertas (A Receber)</button>
+                        <button class="btn btn-secondary btn-sm" data-invoice-status="Paid">Pagas</button>
+                        <button class="btn btn-secondary btn-sm" data-invoice-status="Cancelled">Canceladas</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Fatura</th>
+                                <th>Orçamento Ref.</th>
+                                <th>Cliente</th>
+                                <th>Emissão</th>
+                                <th>Vencimento</th>
+                                <th>Valor Faturado</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoicesTableBody">
+                            <!-- Preenchido dinamicamente via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
         </main>
     </div>
 
-    <!-- Scripts -->
+    <!-- ==========================================================================
+         MODAL 1: CADASTRAR / EDITAR CLIENTE (PF / PJ COM CEP AUTO)
+         ========================================================================== -->
+    <div id="modalClient" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-dialog">
+            <header class="modal-header">
+                <h3 class="modal-title" id="modalClientTitle">Novo Cliente</h3>
+                <button type="button" class="modal-close-btn" data-close-modal="modalClient" title="Fechar">✕</button>
+            </header>
+
+            <form id="formClient">
+                <input type="hidden" id="clientFormId" value="">
+
+                <div class="modal-body">
+                    <!-- Alternador PF / PJ -->
+                    <div class="segmented-toggle">
+                        <div id="toggleClientPf" class="segmented-btn active">Pessoa Física (CPF)</div>
+                        <div id="toggleClientPj" class="segmented-btn">Pessoa Jurídica (CNPJ)</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clientNome" class="form-label" id="labelClientNome">Nome Completo <span class="req">*</span></label>
+                        <input type="text" id="clientNome" class="form-input" placeholder="Ex: Maria Silva" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="clientDocumento" class="form-label" id="labelClientDocumento">CPF <span class="req">*</span></label>
+                            <input type="text" id="clientDocumento" class="form-input" placeholder="000.000.000-00" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="clientDataNascimento" class="form-label" id="labelClientDataNascimento">Data de Nascimento <span class="req">*</span></label>
+                            <input type="date" id="clientDataNascimento" class="form-input" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="clientEmail" class="form-label">E-mail <span class="req">*</span></label>
+                            <input type="email" id="clientEmail" class="form-input" placeholder="cliente@email.com" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="clientCelular" class="form-label">Celular / WhatsApp <span class="req">*</span></label>
+                            <input type="tel" id="clientCelular" class="form-input" placeholder="(11) 98888-8888" required>
+                        </div>
+                    </div>
+
+                    <!-- Endereço com Busca de CEP -->
+                    <div class="section-legend">Endereço de Cobrança / Evento</div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="clientCep" class="form-label">CEP <span class="req">*</span></label>
+                            <input type="text" id="clientCep" class="form-input" placeholder="00000-000" maxlength="9" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="clientEstado" class="form-label">Estado (UF) <span class="req">*</span></label>
+                            <input type="text" id="clientEstado" class="form-input" placeholder="SP" maxlength="2" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="clientLogradouro" class="form-label">Logradouro <span class="req">*</span></label>
+                            <input type="text" id="clientLogradouro" class="form-input" placeholder="Rua / Avenida" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="clientNumero" class="form-label">Número <span class="req">*</span></label>
+                            <input type="text" id="clientNumero" class="form-input" placeholder="123" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="clientComplemento" class="form-label">Complemento</label>
+                            <input type="text" id="clientComplemento" class="form-input" placeholder="Apto, Bloco...">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clientCidade" class="form-label">Cidade <span class="req">*</span></label>
+                        <input type="text" id="clientCidade" class="form-input" placeholder="São Paulo" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clientObservacao" class="form-label">Observações</label>
+                        <textarea id="clientObservacao" class="form-textarea" placeholder="Preferências do cliente, restrições ou notas de entrega..."></textarea>
+                    </div>
+                </div>
+
+                <footer class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="modalClient">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btnSaveClient">Salvar Cliente</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL 2: CADASTRAR / EDITAR ITEM DE BUFFET
+         ========================================================================== -->
+    <div id="modalItem" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-dialog">
+            <header class="modal-header">
+                <h3 class="modal-title" id="modalItemTitle">Novo Item de Acervo</h3>
+                <button type="button" class="modal-close-btn" data-close-modal="modalItem" title="Fechar">✕</button>
+            </header>
+
+            <form id="formItem">
+                <input type="hidden" id="itemFormId" value="">
+
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="itemCodigo" class="form-label">Código / Referência <span class="req">*</span></label>
+                            <input type="text" id="itemCodigo" class="form-input font-mono" placeholder="Ex: TAC-001" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemCategoria" class="form-label">Categoria <span class="req">*</span></label>
+                            <select id="itemCategoria" class="form-select" required>
+                                <option value="Louças & Pratos">Louças & Pratos</option>
+                                <option value="Taças & Copos">Taças & Copos</option>
+                                <option value="Talheres">Talheres</option>
+                                <option value="Réchauds & Prataria">Réchauds & Prataria</option>
+                                <option value="Toalhas & Tecidos">Toalhas & Tecidos</option>
+                                <option value="Mobiliário">Mobiliário</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="itemNome" class="form-label">Descrição do Item <span class="req">*</span></label>
+                        <input type="text" id="itemNome" class="form-input" placeholder="Ex: Taça de Cristal Bordeaux para Vinho Tinto 580ml" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="itemEstoqueTotal" class="form-label">Quantidade Total em Acervo <span class="req">*</span></label>
+                            <input type="number" id="itemEstoqueTotal" class="form-input" min="1" placeholder="Ex: 200" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemValorDiaria" class="form-label">Valor da Diária (R$) <span class="req">*</span></label>
+                            <input type="number" id="itemValorDiaria" class="form-input" step="0.01" min="0.10" placeholder="Ex: 3.50" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="itemDescricaoDetalhada" class="form-label">Observações / Instruções de Lavagem</label>
+                        <textarea id="itemDescricaoDetalhada" class="form-textarea" placeholder="Material, dimensões, cuidados na higienização..."></textarea>
+                    </div>
+                </div>
+
+                <footer class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="modalItem">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btnSaveItem">Salvar no Acervo</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL 3: ELABORADOR INTERATIVO DE ORÇAMENTO (QUOTES)
+         ========================================================================== -->
+    <div id="modalQuote" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <header class="modal-header">
+                <h3 class="modal-title" id="modalQuoteTitle">Elaboração de Orçamento de Buffet</h3>
+                <button type="button" class="modal-close-btn" data-close-modal="modalQuote" title="Fechar">✕</button>
+            </header>
+
+            <form id="formQuote">
+                <input type="hidden" id="quoteFormId" value="">
+
+                <div class="modal-body">
+                    <!-- Cliente & Datas -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="quoteClienteSelect" class="form-label">Cliente Contratante <span class="req">*</span></label>
+                            <select id="quoteClienteSelect" class="form-select" required>
+                                <option value="">Selecione o cliente...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="quoteNomeEvento" class="form-label">Nome / Tipo do Evento</label>
+                            <input type="text" id="quoteNomeEvento" class="form-input" placeholder="Ex: Casamento Beatriz & Lucas / Jantar Corporativo">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="quoteDataInicio" class="form-label">Data de Retirada / Entrega <span class="req">*</span></label>
+                            <input type="date" id="quoteDataInicio" class="form-input" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="quoteDataFim" class="form-label">Data de Devolução Prevista <span class="req">*</span></label>
+                            <input type="date" id="quoteDataFim" class="form-input" required>
+                        </div>
+                    </div>
+
+                    <!-- Seção de Adição de Itens de Acervo -->
+                    <div class="section-legend">Itens do Acervo Selecionados</div>
+
+                    <div class="form-row-3" style="align-items: flex-end;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="quoteAddItemSelect" class="form-label">Adicionar Peça do Acervo</label>
+                            <select id="quoteAddItemSelect" class="form-select">
+                                <option value="">Escolha um item...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="quoteAddItemQtd" class="form-label">Quantidade</label>
+                            <input type="number" id="quoteAddItemQtd" class="form-input" min="1" value="10">
+                        </div>
+
+                        <div>
+                            <button type="button" class="btn btn-secondary btn-full" id="btnAddItemToQuote">
+                                + Incluir Peça
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tabela Dinâmica de Itens Selecionados no Orçamento -->
+                    <div class="table-responsive" style="margin-top: 14px;">
+                        <table class="quote-items-table">
+                            <thead>
+                                <tr>
+                                    <th>Peça</th>
+                                    <th>Diária Unitária</th>
+                                    <th style="width: 100px;">Qtd.</th>
+                                    <th>Subtotal Diária</th>
+                                    <th style="text-align: right; width: 60px;">Remover</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quoteItemsTableBody">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted" style="padding: 16px;">
+                                        Nenhuma peça selecionada ainda. Adicione itens acima.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Frete, Desconto e Resumo de Valores -->
+                    <div class="form-row" style="margin-top: 14px;">
+                        <div class="form-group">
+                            <label for="quoteFrete" class="form-label">Taxa de Logística / Frete (R$)</label>
+                            <input type="number" id="quoteFrete" class="form-input" step="0.01" min="0" value="0.00">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="quoteDesconto" class="form-label">Desconto Especial (R$)</label>
+                            <input type="number" id="quoteDesconto" class="form-input" step="0.01" min="0" value="0.00">
+                        </div>
+                    </div>
+
+                    <div class="quote-summary-box">
+                        <div class="summary-row">
+                            <span>Diárias do Evento:</span>
+                            <span id="summaryDays">1 diária</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Subtotal de Locação:</span>
+                            <span id="summarySubtotal">R$ 0,00</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Frete / Entrega:</span>
+                            <span id="summaryFrete">R$ 0,00</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Desconto:</span>
+                            <span id="summaryDesconto">- R$ 0,00</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Valor Total do Orçamento:</span>
+                            <span id="summaryTotal">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="modalQuote">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btnSaveQuote">Salvar Orçamento</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL 4: CONTRATO / FATURA & ORDEM DE ENTREGA/DEVOLUÇÃO (IMPRESSÃO A4)
+         ========================================================================== -->
+    <div id="modalContract" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <header class="modal-header">
+                <h3 class="modal-title">Contrato de Locação & Ordem de Serviço</h3>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnPrintContract">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                        </svg>
+                        Imprimir / PDF
+                    </button>
+                    <button type="button" class="modal-close-btn" data-close-modal="modalContract" title="Fechar">✕</button>
+                </div>
+            </header>
+
+            <div class="modal-body" style="background: #fff;">
+                <div id="contractDocumentArea" class="contract-document">
+                    <!-- Gerado dinamicamente via JS -->
+                </div>
+            </div>
+
+            <footer class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close-modal="modalContract">Fechar</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Scripts de Aplicação e Lógica -->
     <script src="js/auth.js"></script>
     <script src="js/app.js"></script>
 </body>

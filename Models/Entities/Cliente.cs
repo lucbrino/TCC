@@ -15,48 +15,26 @@ namespace BuffetRental.Models.Entities
         public string Nome { get; set; } = string.Empty;
 
         [Required]
-        [Column("email")]
-        public string Email { get; set; } = string.Empty;
-
-        [Required]
         [Column("celular")]
         public string Celular { get; set; } = string.Empty;
+
+        [Required]
+        [Column("email")]
+        public string Email { get; set; } = string.Empty;
 
         [Column("cpf")]
         public string? Cpf { get; set; }
 
-        [Column("cnpj")]
-        public string? Cnpj { get; set; }
-
-        [Required]
         [Column("data_nascimento")]
-        public DateOnly DataNascimento { get; set; }
+        public DateOnly? DataNascimento { get; set; }
 
         [Column("observacao")]
         public string? Observacao { get; set; }
 
-        // Campos de Endereço (obrigatórios)
-        [Required]
-        [Column("cep")]
-        public string Cep { get; set; } = string.Empty;
+        [Column("cnpj")]
+        public string? Cnpj { get; set; }
 
-        [Required]
-        [Column("logradouro")]
-        public string Logradouro { get; set; } = string.Empty;
-
-        [Required]
-        [Column("numero")]
-        public string Numero { get; set; } = string.Empty;
-
-        [Column("complemento")]
-        public string? Complemento { get; set; }
-
-        [Required]
-        [Column("cidade")]
-        public string Cidade { get; set; } = string.Empty;
-
-        [Required]
-        [Column("estado")]
-        public string Estado { get; set; } = string.Empty;
+        [Column("endereco_cliente")]
+        public string? EnderecoCliente { get; set; }
     }
 }
