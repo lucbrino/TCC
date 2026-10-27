@@ -133,3 +133,48 @@ Authorization: Bearer {{token}}
 ### 14. Excluir Item
 DELETE {{BuffetRental_HostAddress}}/api/items/1
 Authorization: Bearer {{token}}
+
+### 15. Elaborar / Criar Orçamento
+POST {{BuffetRental_HostAddress}}/api/quotes
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "clienteId": 1,
+  "evento": "Casamento Beatriz & Lucas",
+  "dataInicio": "2026-11-14",
+  "dataFim": "2026-11-16",
+  "frete": 150.00,
+  "desconto": 30.00,
+  "itens": [
+    {
+      "itemId": 1,
+      "quantidade": 100
+    }
+  ]
+}
+
+### 16. Listar Todos os Orçamentos
+GET {{BuffetRental_HostAddress}}/api/quotes
+Authorization: Bearer {{token}}
+
+### 17. Filtrar Orçamentos por Status e Busca
+GET {{BuffetRental_HostAddress}}/api/quotes?status=Pending&busca=Beatriz
+Authorization: Bearer {{token}}
+
+### 18. Obter Orçamento por ID
+GET {{BuffetRental_HostAddress}}/api/quotes/1
+Authorization: Bearer {{token}}
+
+### 19. Aprovar Orçamento (Reserva Estoque dos Itens)
+PATCH {{BuffetRental_HostAddress}}/api/quotes/1/approve
+Authorization: Bearer {{token}}
+
+### 20. Recusar Orçamento (Libera Estoque se Aprovado)
+PATCH {{BuffetRental_HostAddress}}/api/quotes/1/reject
+Authorization: Bearer {{token}}
+
+### 21. Excluir Orçamento
+DELETE {{BuffetRental_HostAddress}}/api/quotes/1
+Authorization: Bearer {{token}}
+

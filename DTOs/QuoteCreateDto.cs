@@ -1,0 +1,30 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace BuffetRental.DTOs
+{
+    public class QuoteCreateDto
+    {
+        [Required(ErrorMessage = "O cliente contratante é obrigatório.")]
+        [Range(1, long.MaxValue, ErrorMessage = "O ID do cliente deve ser válido.")]
+        public long ClienteId { get; set; }
+
+        [MaxLength(200, ErrorMessage = "O nome/tipo do evento deve ter no máximo 200 caracteres.")]
+        public string? Evento { get; set; }
+
+        [Required(ErrorMessage = "A data de início / entrega é obrigatória.")]
+        public DateOnly DataInicio { get; set; }
+
+        [Required(ErrorMessage = "A data de devolução prevista é obrigatória.")]
+        public DateOnly DataFim { get; set; }
+
+        [Range(0, 1000000, ErrorMessage = "O frete deve ser um valor positivo.")]
+        public decimal Frete { get; set; } = 0;
+
+        [Range(0, 1000000, ErrorMessage = "O desconto deve ser um valor positivo.")]
+        public decimal Desconto { get; set; } = 0;
+
+        [Required(ErrorMessage = "A lista de itens do orçamento é obrigatória.")]
+        [MinLength(1, ErrorMessage = "O orçamento deve conter pelo menos um item.")]
+        public List<QuoteItemRequestDto> Itens { get; set; } = new();
+    }
+}

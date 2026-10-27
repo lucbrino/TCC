@@ -11,6 +11,8 @@ namespace BuffetRental.Data
 
         public DbSet<Cliente> Clientes { get; set; } = null!;
         public DbSet<Item> Itens { get; set; } = null!;
+        public DbSet<Quote> Quotes { get; set; } = null!;
+        public DbSet<QuoteItem> QuoteItems { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -47,6 +49,55 @@ namespace BuffetRental.Data
                 entity.Property(i => i.Descricao).HasColumnName("descricao").HasMaxLength(1000);
 
                 entity.HasIndex(i => i.Codigo).IsUnique();
+            });
+
+            modelBuilder.Entity<Quote>(entity =>
+            {
+                entity.ToTable("orcamento");
+
+                entity.HasKey(q => q.Id);
+                entity.Property(q => q.Id).HasColumnName("id");
+                entity.Property(q => q.Numero).HasColumnName("numero").HasMaxLength(50).IsRequired();
+                entity.Property(q => q.ClienteId).HasColumnName("cliente_id").IsRequired();
+                entity.Property(q => q.Evento).HasColumnName("evento").HasMaxLength(200);
+                entity.Property(q => q.DataInicio).HasColumnName("data_inicio").IsRequired();
+                entity.Property(q => q.DataFim).HasColumnName("data_fim").IsRequired();
+                entity.Property(q => q.Dias).HasColumnName("dias").IsRequired();
+                entity.Property(q => q.Frete).HasColumnName("frete").HasPrecision(18, 2).HasDefaultValue(0);
+                entity.Property(q => q.Desconto).HasColumnName("desconto").HasPrecision(18, 2).HasDefaultValue(0);
+                entity.Property(q => q.ValorTotal).HasColumnName("valor_total").HasPrecision(18, 2).IsRequired();
+                entity.Property(q => q.Status).HasColumnName("status").HasConversion<int>().IsRequired();
+                entity.Property(q => q.CreatedAt).HasColumnName("created_at");
+
+                entity.HasIndex(q => q.Numero).IsUnique();
+
+                entity.HasOne(q => q.Cliente)
+                      .WithMany()
+                      .HasForeignKey(q => q.ClienteId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasMany(q => q.Itens)
+                      .WithOne(qi => qi.Quote)
+                      .HasForeignKey(qi => qi.QuoteId)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<QuoteItem>(entity =>
+            {
+                entity.ToTable("item_orcamento");
+
+                entity.HasKey(qi => qi.Id);
+                entity.Property(qi => qi.Id).HasColumnName("id");
+                entity.Property(qi => qi.QuoteId).HasColumnName("quote_id").IsRequired();
+                entity.Property(qi => qi.ItemId).HasColumnName("item_id").IsRequired();
+                entity.Property(qi => qi.Quantidade).HasColumnName("quantidade").IsRequired();
+                entity.Property(qi => qi.ValorDiaria).HasColumnName("valor_diaria").HasPrecision(18, 2).IsRequired();
+                entity.Property(qi => qi.Subtotal).HasColumnName("subtotal").HasPrecision(18, 2).IsRequired();
+
+                entity.HasOne(qi => qi.Item)
+                      .WithMany()
+                      .HasForeignKey(qi => qi.ItemId)
+                      .OnDelete(DeleteBehavior.Restrict);
             });
         }
     }
