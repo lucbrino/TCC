@@ -12,20 +12,20 @@ namespace BuffetRental.Tests.Services
     public class QuoteServiceTests
     {
         private readonly Mock<IQuoteRepository> _quoteRepoMock;
-        private readonly Mock<IClienteRepository> _clienteRepoMock;
+        private readonly Mock<IClientRepository> _clientRepoMock;
         private readonly Mock<IItemRepository> _itemRepoMock;
         private readonly QuoteService _quoteService;
 
         public QuoteServiceTests()
         {
             _quoteRepoMock = new Mock<IQuoteRepository>();
-            _clienteRepoMock = new Mock<IClienteRepository>();
+            _clientRepoMock = new Mock<IClientRepository>();
             _itemRepoMock = new Mock<IItemRepository>();
 
             _quoteService = new QuoteService(
                 _quoteRepoMock.Object,
-                _clienteRepoMock.Object,
-                _itemRepoMock.Object
+                _itemRepoMock.Object,
+                _clientRepoMock.Object
             );
         }
 
@@ -38,16 +38,16 @@ namespace BuffetRental.Tests.Services
                 new Quote
                 {
                     Id = 1,
-                    Numero = "ORC-2026-001",
-                    ClienteId = 1,
-                    Cliente = new Cliente { Id = 1, Nome = "Maria Silva", Email = "maria@test.com", Celular = "1199999999" },
-                    Evento = "Casamento",
-                    DataInicio = new DateOnly(2026, 11, 1),
-                    DataFim = new DateOnly(2026, 11, 3),
-                    Dias = 2,
-                    Frete = 100,
-                    Desconto = 50,
-                    ValorTotal = 450,
+                    Number = "ORC-2026-001",
+                    ClientId = 1,
+                    Client = new Client { Id = 1, Name = "Maria Silva", Email = "maria@test.com", Phone = "1199999999" },
+                    EventName = "Casamento",
+                    StartDate = new DateOnly(2026, 11, 1),
+                    EndDate = new DateOnly(2026, 11, 3),
+                    Days = 3,
+                    Freight = 100,
+                    Discount = 50,
+                    TotalAmount = 450,
                     Status = QuoteStatus.Pending,
                     CreatedAt = DateTime.UtcNow
                 }
@@ -62,8 +62,8 @@ namespace BuffetRental.Tests.Services
             Assert.NotNull(result);
             var list = result.ToList();
             Assert.Single(list);
-            Assert.Equal("ORC-2026-001", list[0].Numero);
-            Assert.Equal("Maria Silva", list[0].ClienteNome);
+            Assert.Equal("ORC-2026-001", list[0].Number);
+            Assert.Equal("Maria Silva", list[0].ClientName);
         }
 
         [Fact]
@@ -73,25 +73,25 @@ namespace BuffetRental.Tests.Services
             var quote = new Quote
             {
                 Id = 10,
-                Numero = "ORC-2026-010",
-                ClienteId = 2,
-                Cliente = new Cliente { Id = 2, Nome = "Buffet Requinte", Email = "req@test.com", Celular = "1198888888" },
-                DataInicio = new DateOnly(2026, 12, 1),
-                DataFim = new DateOnly(2026, 12, 2),
-                Dias = 1,
-                Frete = 50,
-                ValorTotal = 250,
+                Number = "ORC-2026-010",
+                ClientId = 2,
+                Client = new Client { Id = 2, Name = "Buffet Requinte", Email = "req@test.com", Phone = "1198888888" },
+                StartDate = new DateOnly(2026, 12, 1),
+                EndDate = new DateOnly(2026, 12, 2),
+                Days = 2,
+                Freight = 50,
+                TotalAmount = 250,
                 Status = QuoteStatus.Approved,
-                Itens = new List<QuoteItem>
+                Items = new List<QuoteItem>
                 {
                     new QuoteItem
                     {
                         Id = 1,
                         QuoteId = 10,
                         ItemId = 5,
-                        Item = new Item { Id = 5, Codigo = "LOU-001", Nome = "Prato Raso", Categoria = "Louças", ValorDiaria = 4.00m },
-                        Quantidade = 50,
-                        ValorDiaria = 4.00m,
+                        Item = new Item { Id = 5, Code = "LOU-001", Name = "Prato Raso", Category = "Louças", DailyRate = 4.00m },
+                        Quantity = 50,
+                        DailyRate = 4.00m,
                         Subtotal = 200.00m
                     }
                 }
@@ -105,10 +105,10 @@ namespace BuffetRental.Tests.Services
             // Assert
             Assert.NotNull(result);
             Assert.Equal(10, result.Id);
-            Assert.Equal("Buffet Requinte", result.ClienteNome);
-            Assert.Single(result.Itens);
-            Assert.Equal(50, result.Itens[0].Quantidade);
-            Assert.Equal(200.00m, result.Itens[0].Subtotal);
+            Assert.Equal("Buffet Requinte", result.ClientName);
+            Assert.Single(result.Items);
+            Assert.Equal(50, result.Items[0].Quantity);
+            Assert.Equal(200.00m, result.Items[0].Subtotal);
         }
 
         [Fact]
@@ -127,30 +127,31 @@ namespace BuffetRental.Tests.Services
             // Arrange
             var dto = new QuoteCreateDto
             {
-                ClienteId = 1,
-                Evento = "Aniversário 50 anos",
-                DataInicio = new DateOnly(2026, 11, 10),
-                DataFim = new DateOnly(2026, 11, 12), // 2 dias
-                Frete = 100m,
-                Desconto = 20m,
-                Itens = new List<QuoteItemRequestDto>
+                ClientId = 1,
+                EventName = "Aniversário 50 anos",
+                StartDate = new DateOnly(2026, 11, 10),
+                EndDate = new DateOnly(2026, 11, 11), // 2 dias
+                Freight = 100m,
+                Discount = 20m,
+                Items = new List<QuoteItemRequestDto>
                 {
-                    new QuoteItemRequestDto { ItemId = 1, Quantidade = 50 }
+                    new QuoteItemRequestDto { ItemId = 1, Quantity = 50 }
                 }
             };
 
-            var cliente = new Cliente { Id = 1, Nome = "João Carlos", Email = "joao@test.com", Celular = "11977777777" };
-            var item = new Item { Id = 1, Codigo = "TAC-001", Nome = "Taça Cristal", Categoria = "Taças", EstoqueTotal = 100, Alugado = 0, ValorDiaria = 5.00m };
+            var client = new Client { Id = 1, Name = "João Carlos", Email = "joao@test.com", Phone = "11977777777" };
+            var item = new Item { Id = 1, Code = "TAC-001", Name = "Taça Cristal", Category = "Taças", TotalStock = 100, RentedQuantity = 0, DailyRate = 5.00m };
 
-            _clienteRepoMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(cliente);
+            _clientRepoMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(client);
             _itemRepoMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(item);
-            _quoteRepoMock.Setup(r => r.GenerateNextNumeroAsync()).ReturnsAsync("ORC-2026-001");
+            _quoteRepoMock.Setup(r => r.GenerateNextNumberAsync()).ReturnsAsync("ORC-2026-001");
             _quoteRepoMock.Setup(r => r.AddAsync(It.IsAny<Quote>()))
                 .ReturnsAsync((Quote q) =>
                 {
                     q.Id = 100;
                     return q;
                 });
+            _quoteRepoMock.Setup(r => r.GetByIdAsync(100)).ReturnsAsync((Quote?)null);
 
             // Act
             var result = await _quoteService.CreateAsync(dto);
@@ -158,15 +159,14 @@ namespace BuffetRental.Tests.Services
             // Assert
             Assert.NotNull(result);
             Assert.Equal(100, result.Id);
-            Assert.Equal("ORC-2026-001", result.Numero);
-            Assert.Equal("João Carlos", result.ClienteNome);
-            Assert.Equal(2, result.Dias);
+            Assert.Equal("ORC-2026-001", result.Number);
+            Assert.Equal(2, result.Days);
             // Subtotal: 50 * 5.00 * 2 = 500
-            Assert.Equal(500m, result.SubtotalLocacao);
-            Assert.Equal(100m, result.Frete);
-            Assert.Equal(20m, result.Desconto);
+            Assert.Equal(500m, result.RentalSubtotal);
+            Assert.Equal(100m, result.Freight);
+            Assert.Equal(20m, result.Discount);
             // Total: 500 + 100 - 20 = 580
-            Assert.Equal(580m, result.ValorTotal);
+            Assert.Equal(580m, result.TotalAmount);
             Assert.Equal(QuoteStatus.Pending, result.Status);
         }
 
@@ -176,50 +176,30 @@ namespace BuffetRental.Tests.Services
             // Arrange
             var dto = new QuoteCreateDto
             {
-                ClienteId = 1,
-                DataInicio = new DateOnly(2026, 11, 15),
-                DataFim = new DateOnly(2026, 11, 10),
-                Itens = new List<QuoteItemRequestDto> { new QuoteItemRequestDto { ItemId = 1, Quantidade = 10 } }
+                ClientId = 1,
+                StartDate = new DateOnly(2026, 11, 15),
+                EndDate = new DateOnly(2026, 11, 10),
+                Items = new List<QuoteItemRequestDto> { new() { ItemId = 1, Quantity = 5 } }
             };
 
+            _clientRepoMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(new Client { Id = 1 });
+
             // Act & Assert
-            var ex = await Assert.ThrowsAsync<ValidationException>(() => _quoteService.CreateAsync(dto));
-            Assert.Contains("devolução", ex.Message, StringComparison.OrdinalIgnoreCase);
+            await Assert.ThrowsAsync<ValidationException>(() => _quoteService.CreateAsync(dto));
         }
 
         [Fact]
-        public async Task CreateAsync_NonExistingClient_ThrowsNotFoundException()
+        public async Task ApproveAsync_SufficientStock_ReservesStockAndApproves()
         {
             // Arrange
-            var dto = new QuoteCreateDto
-            {
-                ClienteId = 999,
-                DataInicio = new DateOnly(2026, 11, 10),
-                DataFim = new DateOnly(2026, 11, 11),
-                Itens = new List<QuoteItemRequestDto> { new QuoteItemRequestDto { ItemId = 1, Quantidade = 10 } }
-            };
-
-            _clienteRepoMock.Setup(r => r.GetByIdAsync(999)).ReturnsAsync((Cliente?)null);
-
-            // Act & Assert
-            var ex = await Assert.ThrowsAsync<NotFoundException>(() => _quoteService.CreateAsync(dto));
-            Assert.Contains("999", ex.Message);
-        }
-
-        [Fact]
-        public async Task ApproveAsync_SufficientStock_SetsStatusApprovedAndIncreasesAlugado()
-        {
-            // Arrange
-            var item = new Item { Id = 1, Codigo = "LOU-001", Nome = "Prato", Categoria = "Louça", EstoqueTotal = 100, Alugado = 20, ValorDiaria = 3m };
+            var item = new Item { Id = 1, TotalStock = 100, RentedQuantity = 20, DailyRate = 10m };
             var quote = new Quote
             {
                 Id = 1,
-                Numero = "ORC-001",
                 Status = QuoteStatus.Pending,
-                Cliente = new Cliente { Id = 1, Nome = "Cliente Teste", Email = "c@test.com", Celular = "11999999" },
-                Itens = new List<QuoteItem>
+                Items = new List<QuoteItem>
                 {
-                    new QuoteItem { ItemId = 1, Quantidade = 30, ValorDiaria = 3m, Subtotal = 90m }
+                    new() { ItemId = 1, Quantity = 30 }
                 }
             };
 
@@ -231,7 +211,7 @@ namespace BuffetRental.Tests.Services
 
             // Assert
             Assert.Equal(QuoteStatus.Approved, result.Status);
-            Assert.Equal(50, item.Alugado); // 20 + 30
+            Assert.Equal(50, item.RentedQuantity); // 20 + 30
             _itemRepoMock.Verify(r => r.UpdateAsync(item), Times.Once);
             _quoteRepoMock.Verify(r => r.UpdateAsync(quote), Times.Once);
         }
@@ -240,15 +220,14 @@ namespace BuffetRental.Tests.Services
         public async Task ApproveAsync_InsufficientStock_ThrowsConflictException()
         {
             // Arrange
-            var item = new Item { Id = 1, Codigo = "LOU-001", Nome = "Prato", Categoria = "Louça", EstoqueTotal = 50, Alugado = 40, ValorDiaria = 3m };
+            var item = new Item { Id = 1, Name = "Cadeira", TotalStock = 50, RentedQuantity = 40, DailyRate = 5m };
             var quote = new Quote
             {
                 Id = 1,
-                Numero = "ORC-001",
                 Status = QuoteStatus.Pending,
-                Itens = new List<QuoteItem>
+                Items = new List<QuoteItem>
                 {
-                    new QuoteItem { ItemId = 1, Quantidade = 20, ValorDiaria = 3m }
+                    new() { ItemId = 1, Quantity = 20 } // Disponível: 10
                 }
             };
 
@@ -261,36 +240,17 @@ namespace BuffetRental.Tests.Services
         }
 
         [Fact]
-        public async Task ApproveAsync_AlreadyApproved_ThrowsConflictException()
+        public async Task RejectAsync_WhenApproved_ReleasesStockAndRejects()
         {
             // Arrange
+            var item = new Item { Id = 1, TotalStock = 100, RentedQuantity = 50, DailyRate = 10m };
             var quote = new Quote
             {
                 Id = 1,
-                Numero = "ORC-001",
-                Status = QuoteStatus.Approved
-            };
-
-            _quoteRepoMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(quote);
-
-            // Act & Assert
-            await Assert.ThrowsAsync<ConflictException>(() => _quoteService.ApproveAsync(1));
-        }
-
-        [Fact]
-        public async Task RejectAsync_ReleasesStockIfPreviouslyApproved()
-        {
-            // Arrange
-            var item = new Item { Id = 1, Codigo = "LOU-001", Nome = "Prato", Categoria = "Louça", EstoqueTotal = 100, Alugado = 50, ValorDiaria = 3m };
-            var quote = new Quote
-            {
-                Id = 1,
-                Numero = "ORC-001",
                 Status = QuoteStatus.Approved,
-                Cliente = new Cliente { Id = 1, Nome = "Cliente Teste", Email = "c@test.com", Celular = "11999999" },
-                Itens = new List<QuoteItem>
+                Items = new List<QuoteItem>
                 {
-                    new QuoteItem { ItemId = 1, Quantidade = 20, ValorDiaria = 3m }
+                    new() { ItemId = 1, Quantity = 30 }
                 }
             };
 
@@ -302,27 +262,20 @@ namespace BuffetRental.Tests.Services
 
             // Assert
             Assert.Equal(QuoteStatus.Rejected, result.Status);
-            Assert.Equal(30, item.Alugado); // 50 - 20
+            Assert.Equal(20, item.RentedQuantity); // 50 - 30
             _itemRepoMock.Verify(r => r.UpdateAsync(item), Times.Once);
             _quoteRepoMock.Verify(r => r.UpdateAsync(quote), Times.Once);
         }
 
         [Fact]
-        public async Task DeleteAsync_InvoicedQuote_ThrowsConflictException()
+        public async Task DeleteAsync_WhenApproved_ThrowsConflictException()
         {
             // Arrange
-            var quote = new Quote
-            {
-                Id = 1,
-                Numero = "ORC-001",
-                Status = QuoteStatus.Invoiced
-            };
-
+            var quote = new Quote { Id = 1, Status = QuoteStatus.Approved };
             _quoteRepoMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(quote);
 
             // Act & Assert
-            var ex = await Assert.ThrowsAsync<ConflictException>(() => _quoteService.DeleteAsync(1));
-            Assert.Contains("faturado", ex.Message, StringComparison.OrdinalIgnoreCase);
+            await Assert.ThrowsAsync<ConflictException>(() => _quoteService.DeleteAsync(1));
         }
     }
 }

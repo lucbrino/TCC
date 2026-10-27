@@ -21,9 +21,15 @@ namespace BuffetRental.Controllers
 
         [HttpGet]
         [ProducesResponseType(typeof(IEnumerable<ItemResponseDto>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetAll([FromQuery] string? busca, [FromQuery] string? categoria)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] string? search,
+            [FromQuery] string? category,
+            [FromQuery] string? busca = null,
+            [FromQuery] string? categoria = null)
         {
-            var result = await _itemService.GetAllAsync(busca, categoria);
+            var searchTerm = search ?? busca;
+            var categoryTerm = category ?? categoria;
+            var result = await _itemService.GetAllAsync(searchTerm, categoryTerm);
             return Ok(result);
         }
 

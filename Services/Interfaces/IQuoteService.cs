@@ -5,7 +5,7 @@ namespace BuffetRental.Services.Interfaces
 {
     public interface IQuoteService
     {
-        Task<IEnumerable<QuoteResponseDto>> GetAllAsync(string? busca = null, QuoteStatus? status = null);
+        Task<IEnumerable<QuoteResponseDto>> GetAllAsync(string? search = null, QuoteStatus? status = null);
         Task<QuoteResponseDto> GetByIdAsync(long id);
         Task<QuoteResponseDto> CreateAsync(QuoteCreateDto dto);
         Task<QuoteResponseDto> UpdateAsync(long id, QuoteUpdateDto dto);

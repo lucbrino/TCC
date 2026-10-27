@@ -8,33 +8,35 @@ namespace BuffetRental.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Route("api/clientes")]
     [Route("api/customers")]
     [Authorize]
-    public class ClientesController : ControllerBase
+    public class ClientsController : ControllerBase
     {
-        private readonly IClienteService _clienteService;
+        private readonly IClientService _clientService;
 
-        public ClientesController(IClienteService clienteService)
+        public ClientsController(IClientService clientService)
         {
-            _clienteService = clienteService;
+            _clientService = clientService;
         }
 
         [HttpGet]
-        [ProducesResponseType(typeof(IEnumerable<ClienteResponseDto>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetAll([FromQuery] string? busca)
+        [ProducesResponseType(typeof(IEnumerable<ClientResponseDto>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetAll([FromQuery] string? search, [FromQuery] string? busca = null)
         {
-            var result = await _clienteService.GetAllAsync(busca);
+            var term = search ?? busca;
+            var result = await _clientService.GetAllAsync(term);
             return Ok(result);
         }
 
         [HttpGet("{id:long}")]
-        [ProducesResponseType(typeof(ClienteResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ClientResponseDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetById(long id)
         {
             try
             {
-                var result = await _clienteService.GetByIdAsync(id);
+                var result = await _clientService.GetByIdAsync(id);
                 return Ok(result);
             }
             catch (NotFoundException ex)
@@ -44,10 +46,10 @@ namespace BuffetRental.Controllers
         }
 
         [HttpPost]
-        [ProducesResponseType(typeof(ClienteResponseDto), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ClientResponseDto), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
-        public async Task<IActionResult> Create([FromBody] ClienteCreateDto dto)
+        public async Task<IActionResult> Create([FromBody] ClientCreateDto dto)
         {
             if (!ModelState.IsValid)
             {
@@ -56,25 +58,25 @@ namespace BuffetRental.Controllers
 
             try
             {
-                var created = await _clienteService.CreateAsync(dto);
+                var created = await _clientService.CreateAsync(dto);
                 return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
-            }
-            catch (ConflictException ex)
-            {
-                return Conflict(new { message = ex.Message });
             }
             catch (ValidationException ex)
             {
                 return BadRequest(new { message = ex.Message });
             }
+            catch (ConflictException ex)
+            {
+                return Conflict(new { message = ex.Message });
+            }
         }
 
         [HttpPut("{id:long}")]
-        [ProducesResponseType(typeof(ClienteResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ClientResponseDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
-        public async Task<IActionResult> Update(long id, [FromBody] ClienteUpdateDto dto)
+        public async Task<IActionResult> Update(long id, [FromBody] ClientUpdateDto dto)
         {
             if (!ModelState.IsValid)
             {
@@ -83,20 +85,20 @@ namespace BuffetRental.Controllers
 
             try
             {
-                var updated = await _clienteService.UpdateAsync(id, dto);
+                var updated = await _clientService.UpdateAsync(id, dto);
                 return Ok(updated);
             }
             catch (NotFoundException ex)
             {
                 return NotFound(new { message = ex.Message });
             }
-            catch (ConflictException ex)
-            {
-                return Conflict(new { message = ex.Message });
-            }
             catch (ValidationException ex)
             {
                 return BadRequest(new { message = ex.Message });
+            }
+            catch (ConflictException ex)
+            {
+                return Conflict(new { message = ex.Message });
             }
         }
 
@@ -107,7 +109,7 @@ namespace BuffetRental.Controllers
         {
             try
             {
-                await _clienteService.DeleteAsync(id);
+                await _clientService.DeleteAsync(id);
                 return NoContent();
             }
             catch (NotFoundException ex)

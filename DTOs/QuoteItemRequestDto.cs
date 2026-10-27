@@ -10,6 +10,6 @@ namespace BuffetRental.DTOs
 
         [Required(ErrorMessage = "A quantidade é obrigatória.")]
         [Range(1, 10000, ErrorMessage = "A quantidade deve ser de no mínimo 1 peça.")]
-        public int Quantidade { get; set; }
+        public int Quantity { get; set; }
     }
 }

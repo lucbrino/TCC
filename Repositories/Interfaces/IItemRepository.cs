@@ -4,10 +4,10 @@ namespace BuffetRental.Repositories.Interfaces
 {
     public interface IItemRepository
     {
-        Task<IEnumerable<Item>> GetAllAsync(string? busca = null, string? categoria = null);
+        Task<IEnumerable<Item>> GetAllAsync(string? search = null, string? category = null);
         Task<Item?> GetByIdAsync(long id);
-        Task<Item?> GetByCodigoAsync(string codigo);
-        Task<bool> ExistsCodigoAsync(string codigo, long? excludeId = null);
+        Task<Item?> GetByCodeAsync(string code);
+        Task<bool> ExistsCodeAsync(string code, long? excludeId = null);
         Task<Item> AddAsync(Item item);
         Task UpdateAsync(Item item);
         Task DeleteAsync(Item item);

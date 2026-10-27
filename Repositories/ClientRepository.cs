@@ -6,26 +6,26 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BuffetRental.Repositories
 {
-    public class ClienteRepository : IClienteRepository
+    public class ClientRepository : IClientRepository
     {
         private readonly AppDbContext _context;
 
-        public ClienteRepository(AppDbContext context)
+        public ClientRepository(AppDbContext context)
         {
             _context = context;
         }
 
-        public async Task<IEnumerable<Cliente>> GetAllAsync(string? busca)
+        public async Task<IEnumerable<Client>> GetAllAsync(string? search = null)
         {
-            var query = _context.Clientes.AsNoTracking().AsQueryable();
+            var query = _context.Clients.AsNoTracking().AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(busca))
+            if (!string.IsNullOrWhiteSpace(search))
             {
-                var term = busca.Trim().ToLower();
-                var cleanDoc = Regex.Replace(busca, @"\D", "");
+                var term = search.Trim().ToLower();
+                var cleanDoc = Regex.Replace(search, @"\D", "");
 
                 query = query.Where(c =>
-                    c.Nome.ToLower().Contains(term) ||
+                    c.Name.ToLower().Contains(term) ||
                     c.Email.ToLower().Contains(term) ||
                     (!string.IsNullOrEmpty(cleanDoc) &&
                         ((c.Cpf != null && c.Cpf.Contains(cleanDoc)) ||
@@ -33,42 +33,42 @@ namespace BuffetRental.Repositories
                 );
             }
 
-            return await query.OrderBy(c => c.Nome).ToListAsync();
+            return await query.OrderBy(c => c.Name).ToListAsync();
         }
 
-        public async Task<Cliente?> GetByIdAsync(long id)
+        public async Task<Client?> GetByIdAsync(long id)
         {
-            return await _context.Clientes.FirstOrDefaultAsync(c => c.Id == id);
+            return await _context.Clients.FirstOrDefaultAsync(c => c.Id == id);
         }
 
         public async Task<bool> ExistsCpfAsync(string cpf, long? excludeId = null)
         {
-            return await _context.Clientes.AnyAsync(c =>
+            return await _context.Clients.AnyAsync(c =>
                 c.Cpf == cpf && (!excludeId.HasValue || c.Id != excludeId.Value));
         }
 
         public async Task<bool> ExistsCnpjAsync(string cnpj, long? excludeId = null)
         {
-            return await _context.Clientes.AnyAsync(c =>
+            return await _context.Clients.AnyAsync(c =>
                 c.Cnpj == cnpj && (!excludeId.HasValue || c.Id != excludeId.Value));
         }
 
-        public async Task<Cliente> AddAsync(Cliente cliente)
+        public async Task<Client> AddAsync(Client client)
         {
-            _context.Clientes.Add(cliente);
+            _context.Clients.Add(client);
             await _context.SaveChangesAsync();
-            return cliente;
+            return client;
         }
 
-        public async Task UpdateAsync(Cliente cliente)
+        public async Task UpdateAsync(Client client)
         {
-            _context.Clientes.Update(cliente);
+            _context.Clients.Update(client);
             await _context.SaveChangesAsync();
         }
 
-        public async Task DeleteAsync(Cliente cliente)
+        public async Task DeleteAsync(Client client)
         {
-            _context.Clientes.Remove(cliente);
+            _context.Clients.Remove(client);
             await _context.SaveChangesAsync();
         }
     }

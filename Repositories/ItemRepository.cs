@@ -14,63 +14,63 @@ namespace BuffetRental.Repositories
             _context = context;
         }
 
-        public async Task<IEnumerable<Item>> GetAllAsync(string? busca = null, string? categoria = null)
+        public async Task<IEnumerable<Item>> GetAllAsync(string? search = null, string? category = null)
         {
-            var query = _context.Itens.AsNoTracking().AsQueryable();
+            var query = _context.Items.AsNoTracking().AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(categoria))
+            if (!string.IsNullOrWhiteSpace(category))
             {
-                var catTrim = categoria.Trim().ToLower();
-                query = query.Where(i => i.Categoria.ToLower() == catTrim);
+                var catTrim = category.Trim().ToLower();
+                query = query.Where(i => i.Category.ToLower() == catTrim);
             }
 
-            if (!string.IsNullOrWhiteSpace(busca))
+            if (!string.IsNullOrWhiteSpace(search))
             {
-                var term = busca.Trim().ToLower();
+                var term = search.Trim().ToLower();
                 query = query.Where(i =>
-                    i.Nome.ToLower().Contains(term) ||
-                    i.Codigo.ToLower().Contains(term) ||
-                    (i.Descricao != null && i.Descricao.ToLower().Contains(term))
+                    i.Name.ToLower().Contains(term) ||
+                    i.Code.ToLower().Contains(term) ||
+                    (i.Description != null && i.Description.ToLower().Contains(term))
                 );
             }
 
-            return await query.OrderBy(i => i.Nome).ToListAsync();
+            return await query.OrderBy(i => i.Name).ToListAsync();
         }
 
         public async Task<Item?> GetByIdAsync(long id)
         {
-            return await _context.Itens.FirstOrDefaultAsync(i => i.Id == id);
+            return await _context.Items.FirstOrDefaultAsync(i => i.Id == id);
         }
 
-        public async Task<Item?> GetByCodigoAsync(string codigo)
+        public async Task<Item?> GetByCodeAsync(string code)
         {
-            var cod = codigo.Trim().ToUpper();
-            return await _context.Itens.FirstOrDefaultAsync(i => i.Codigo == cod);
+            var codeTrim = code.Trim().ToUpper();
+            return await _context.Items.FirstOrDefaultAsync(i => i.Code.ToUpper() == codeTrim);
         }
 
-        public async Task<bool> ExistsCodigoAsync(string codigo, long? excludeId = null)
+        public async Task<bool> ExistsCodeAsync(string code, long? excludeId = null)
         {
-            var cod = codigo.Trim().ToUpper();
-            return await _context.Itens.AnyAsync(i =>
-                i.Codigo == cod && (!excludeId.HasValue || i.Id != excludeId.Value));
+            var codeTrim = code.Trim().ToUpper();
+            return await _context.Items.AnyAsync(i =>
+                i.Code.ToUpper() == codeTrim && (!excludeId.HasValue || i.Id != excludeId.Value));
         }
 
         public async Task<Item> AddAsync(Item item)
         {
-            _context.Itens.Add(item);
+            _context.Items.Add(item);
             await _context.SaveChangesAsync();
             return item;
         }
 
         public async Task UpdateAsync(Item item)
         {
-            _context.Itens.Update(item);
+            _context.Items.Update(item);
             await _context.SaveChangesAsync();
         }
 
         public async Task DeleteAsync(Item item)
         {
-            _context.Itens.Remove(item);
+            _context.Items.Remove(item);
             await _context.SaveChangesAsync();
         }
     }

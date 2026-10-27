@@ -5,20 +5,27 @@ namespace BuffetRental.DTOs
     public class QuoteResponseDto
     {
         public long Id { get; set; }
-        public string Numero { get; set; } = string.Empty;
-        public long ClienteId { get; set; }
-        public string ClienteNome { get; set; } = string.Empty;
-        public string? Evento { get; set; }
-        public DateOnly DataInicio { get; set; }
-        public DateOnly DataFim { get; set; }
-        public int Dias { get; set; }
-        public decimal SubtotalLocacao { get; set; }
-        public decimal Frete { get; set; }
-        public decimal Desconto { get; set; }
-        public decimal ValorTotal { get; set; }
+        public string Number { get; set; } = string.Empty;
+        public long ClientId { get; set; }
+        public string ClientName { get; set; } = string.Empty;
+        public string? EventName { get; set; }
+        public DateOnly StartDate { get; set; }
+        public DateOnly EndDate { get; set; }
+        public int Days { get; set; }
+        public decimal RentalSubtotal { get; set; }
+        public decimal Freight { get; set; }
+        public decimal Discount { get; set; }
+        public decimal TotalAmount { get; set; }
         public QuoteStatus Status { get; set; }
-        public string StatusDescricao { get; set; } = string.Empty;
+        public string StatusDescription => Status switch
+        {
+            QuoteStatus.Pending => "Pendente",
+            QuoteStatus.Approved => "Aprovado",
+            QuoteStatus.Rejected => "Recusado",
+            QuoteStatus.Invoiced => "Faturado",
+            _ => Status.ToString()
+        };
         public DateTime CreatedAt { get; set; }
-        public List<QuoteItemResponseDto> Itens { get; set; } = new();
+        public List<QuoteItemResponseDto> Items { get; set; } = new();
     }
 }

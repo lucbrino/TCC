@@ -22,9 +22,13 @@ namespace BuffetRental.Controllers
 
         [HttpGet]
         [ProducesResponseType(typeof(IEnumerable<QuoteResponseDto>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetAll([FromQuery] string? busca, [FromQuery] QuoteStatus? status)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] string? search,
+            [FromQuery] QuoteStatus? status,
+            [FromQuery] string? busca = null)
         {
-            var result = await _quoteService.GetAllAsync(busca, status);
+            var searchTerm = search ?? busca;
+            var result = await _quoteService.GetAllAsync(searchTerm, status);
             return Ok(result);
         }
 
@@ -48,7 +52,6 @@ namespace BuffetRental.Controllers
         [ProducesResponseType(typeof(QuoteResponseDto), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Create([FromBody] QuoteCreateDto dto)
         {
             if (!ModelState.IsValid)
@@ -69,17 +72,12 @@ namespace BuffetRental.Controllers
             {
                 return BadRequest(new { message = ex.Message });
             }
-            catch (ConflictException ex)
-            {
-                return Conflict(new { message = ex.Message });
-            }
         }
 
         [HttpPut("{id:long}")]
         [ProducesResponseType(typeof(QuoteResponseDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Update(long id, [FromBody] QuoteUpdateDto dto)
         {
             if (!ModelState.IsValid)
@@ -100,26 +98,27 @@ namespace BuffetRental.Controllers
             {
                 return BadRequest(new { message = ex.Message });
             }
-            catch (ConflictException ex)
-            {
-                return Conflict(new { message = ex.Message });
-            }
         }
 
         [HttpPatch("{id:long}/approve")]
         [ProducesResponseType(typeof(QuoteResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Approve(long id)
         {
             try
             {
-                var approved = await _quoteService.ApproveAsync(id);
-                return Ok(approved);
+                var result = await _quoteService.ApproveAsync(id);
+                return Ok(result);
             }
             catch (NotFoundException ex)
             {
                 return NotFound(new { message = ex.Message });
+            }
+            catch (ValidationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
             }
             catch (ConflictException ex)
             {
@@ -129,22 +128,22 @@ namespace BuffetRental.Controllers
 
         [HttpPatch("{id:long}/reject")]
         [ProducesResponseType(typeof(QuoteResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Reject(long id)
         {
             try
             {
-                var rejected = await _quoteService.RejectAsync(id);
-                return Ok(rejected);
+                var result = await _quoteService.RejectAsync(id);
+                return Ok(result);
             }
             catch (NotFoundException ex)
             {
                 return NotFound(new { message = ex.Message });
             }
-            catch (ConflictException ex)
+            catch (ValidationException ex)
             {
-                return Conflict(new { message = ex.Message });
+                return BadRequest(new { message = ex.Message });
             }
         }
 

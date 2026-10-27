@@ -178,3 +178,30 @@ Authorization: Bearer {{token}}
 DELETE {{BuffetRental_HostAddress}}/api/quotes/1
 Authorization: Bearer {{token}}
 
+### 22. Gerar Fatura a partir de Orçamento Aprovado
+POST {{BuffetRental_HostAddress}}/api/invoices/generate/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "dataVencimento": "2026-11-15",
+  "observacao": "Pagamento parcelado em 2x acordado"
+}
+
+### 23. Listar Todas as Faturas
+GET {{BuffetRental_HostAddress}}/api/invoices
+Authorization: Bearer {{token}}
+
+### 24. Obter Fatura por ID
+GET {{BuffetRental_HostAddress}}/api/invoices/1
+Authorization: Bearer {{token}}
+
+### 25. Marcar Fatura como Paga
+PATCH {{BuffetRental_HostAddress}}/api/invoices/1/pay
+Authorization: Bearer {{token}}
+
+### 26. Cancelar Fatura
+PATCH {{BuffetRental_HostAddress}}/api/invoices/1/cancel
+Authorization: Bearer {{token}}
+
+

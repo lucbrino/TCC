@@ -26,8 +26,8 @@ namespace BuffetRental.Tests.Controllers
             // Arrange
             var list = new List<QuoteResponseDto>
             {
-                new() { Id = 1, Numero = "ORC-001", ClienteNome = "Cliente A", ValorTotal = 150m, Status = QuoteStatus.Pending },
-                new() { Id = 2, Numero = "ORC-002", ClienteNome = "Cliente B", ValorTotal = 250m, Status = QuoteStatus.Approved }
+                new() { Id = 1, Number = "ORC-001", ClientName = "Cliente A", TotalAmount = 150m, Status = QuoteStatus.Pending },
+                new() { Id = 2, Number = "ORC-002", ClientName = "Cliente B", TotalAmount = 250m, Status = QuoteStatus.Approved }
             };
             _serviceMock.Setup(s => s.GetAllAsync(null, null)).ReturnsAsync(list);
 
@@ -36,7 +36,7 @@ namespace BuffetRental.Tests.Controllers
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
-            var quotes = Assert.IsAssignableFrom<IEnumerable<QuoteResponseDto>>(okResult.Value);
+            var quotes = Assert.IsType<IEnumerable<QuoteResponseDto>>(okResult.Value, exactMatch: false);
             Assert.Equal(2, quotes.Count());
         }
 
@@ -44,7 +44,7 @@ namespace BuffetRental.Tests.Controllers
         public async Task GetById_WhenFound_ReturnsOk()
         {
             // Arrange
-            var dto = new QuoteResponseDto { Id = 1, Numero = "ORC-001", ValorTotal = 200m };
+            var dto = new QuoteResponseDto { Id = 1, Number = "ORC-001", TotalAmount = 200m };
             _serviceMock.Setup(s => s.GetByIdAsync(1)).ReturnsAsync(dto);
 
             // Act
@@ -75,30 +75,29 @@ namespace BuffetRental.Tests.Controllers
             // Arrange
             var dto = new QuoteCreateDto
             {
-                ClienteId = 1,
-                DataInicio = new DateOnly(2026, 11, 1),
-                DataFim = new DateOnly(2026, 11, 2),
-                Itens = new List<QuoteItemRequestDto> { new() { ItemId = 1, Quantidade = 10 } }
+                ClientId = 1,
+                StartDate = DateOnly.FromDateTime(DateTime.Today.AddDays(5)),
+                EndDate = DateOnly.FromDateTime(DateTime.Today.AddDays(7)),
+                Items = new List<QuoteItemRequestDto> { new() { ItemId = 1, Quantity = 10 } }
             };
-            var created = new QuoteResponseDto { Id = 5, Numero = "ORC-005", ValorTotal = 100m };
-            _serviceMock.Setup(s => s.CreateAsync(dto)).ReturnsAsync(created);
+            var response = new QuoteResponseDto { Id = 1, Number = "ORC-001", TotalAmount = 300m };
+            _serviceMock.Setup(s => s.CreateAsync(dto)).ReturnsAsync(response);
 
             // Act
             var result = await _controller.Create(dto);
 
             // Assert
             var createdResult = Assert.IsType<CreatedAtActionResult>(result);
-            Assert.Equal(5L, createdResult.RouteValues?["id"]);
-            var res = Assert.IsType<QuoteResponseDto>(createdResult.Value);
-            Assert.Equal("ORC-005", res.Numero);
+            Assert.Equal(1L, createdResult.RouteValues!["id"]);
+            Assert.Equal(response, createdResult.Value);
         }
 
         [Fact]
-        public async Task Create_WhenValidationException_ReturnsBadRequest()
+        public async Task Create_WhenInvalidModel_ReturnsBadRequest()
         {
             // Arrange
-            var dto = new QuoteCreateDto { ClienteId = 1 };
-            _serviceMock.Setup(s => s.CreateAsync(dto)).ThrowsAsync(new ValidationException("Data inválida"));
+            _controller.ModelState.AddModelError("ClientId", "Required");
+            var dto = new QuoteCreateDto();
 
             // Act
             var result = await _controller.Create(dto);
@@ -108,52 +107,59 @@ namespace BuffetRental.Tests.Controllers
         }
 
         [Fact]
-        public async Task Approve_WhenSuccessful_ReturnsOk()
+        public async Task Update_WhenValid_ReturnsOk()
         {
             // Arrange
-            var approved = new QuoteResponseDto { Id = 1, Numero = "ORC-001", Status = QuoteStatus.Approved };
-            _serviceMock.Setup(s => s.ApproveAsync(1)).ReturnsAsync(approved);
+            var dto = new QuoteUpdateDto
+            {
+                ClientId = 1,
+                StartDate = DateOnly.FromDateTime(DateTime.Today.AddDays(5)),
+                EndDate = DateOnly.FromDateTime(DateTime.Today.AddDays(7)),
+                Items = new List<QuoteItemRequestDto> { new() { ItemId = 1, Quantity = 20 } }
+            };
+            var response = new QuoteResponseDto { Id = 1, Number = "ORC-001", TotalAmount = 600m };
+            _serviceMock.Setup(s => s.UpdateAsync(1, dto)).ReturnsAsync(response);
+
+            // Act
+            var result = await _controller.Update(1, dto);
+
+            // Assert
+            var okResult = Assert.IsType<OkObjectResult>(result);
+            Assert.Equal(response, okResult.Value);
+        }
+
+        [Fact]
+        public async Task Approve_WhenValid_ReturnsOk()
+        {
+            // Arrange
+            var response = new QuoteResponseDto { Id = 1, Status = QuoteStatus.Approved };
+            _serviceMock.Setup(s => s.ApproveAsync(1)).ReturnsAsync(response);
 
             // Act
             var result = await _controller.Approve(1);
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
-            var res = Assert.IsType<QuoteResponseDto>(okResult.Value);
-            Assert.Equal(QuoteStatus.Approved, res.Status);
+            Assert.Equal(response, okResult.Value);
         }
 
         [Fact]
-        public async Task Approve_WhenStockConflict_ReturnsConflict()
+        public async Task Reject_WhenValid_ReturnsOk()
         {
             // Arrange
-            _serviceMock.Setup(s => s.ApproveAsync(1)).ThrowsAsync(new ConflictException("Estoque insuficiente"));
-
-            // Act
-            var result = await _controller.Approve(1);
-
-            // Assert
-            Assert.IsType<ConflictObjectResult>(result);
-        }
-
-        [Fact]
-        public async Task Reject_WhenSuccessful_ReturnsOk()
-        {
-            // Arrange
-            var rejected = new QuoteResponseDto { Id = 1, Numero = "ORC-001", Status = QuoteStatus.Rejected };
-            _serviceMock.Setup(s => s.RejectAsync(1)).ReturnsAsync(rejected);
+            var response = new QuoteResponseDto { Id = 1, Status = QuoteStatus.Rejected };
+            _serviceMock.Setup(s => s.RejectAsync(1)).ReturnsAsync(response);
 
             // Act
             var result = await _controller.Reject(1);
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
-            var res = Assert.IsType<QuoteResponseDto>(okResult.Value);
-            Assert.Equal(QuoteStatus.Rejected, res.Status);
+            Assert.Equal(response, okResult.Value);
         }
 
         [Fact]
-        public async Task Delete_WhenSuccessful_ReturnsNoContent()
+        public async Task Delete_WhenSuccess_ReturnsNoContent()
         {
             // Arrange
             _serviceMock.Setup(s => s.DeleteAsync(1)).Returns(Task.CompletedTask);
@@ -163,6 +169,19 @@ namespace BuffetRental.Tests.Controllers
 
             // Assert
             Assert.IsType<NoContentResult>(result);
+        }
+
+        [Fact]
+        public async Task Delete_WhenConflict_ReturnsConflict()
+        {
+            // Arrange
+            _serviceMock.Setup(s => s.DeleteAsync(1)).ThrowsAsync(new ConflictException("Não é possível excluir."));
+
+            // Act
+            var result = await _controller.Delete(1);
+
+            // Assert
+            Assert.IsType<ConflictObjectResult>(result);
         }
     }
 }

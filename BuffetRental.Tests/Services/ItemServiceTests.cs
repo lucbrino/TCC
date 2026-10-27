@@ -25,8 +25,8 @@ namespace BuffetRental.Tests.Services
             // Arrange
             var items = new List<Item>
             {
-                new Item { Id = 1, Codigo = "LOU-001", Nome = "Prato Raso", Categoria = "Louças", EstoqueTotal = 100, Alugado = 20, ValorDiaria = 3.50m },
-                new Item { Id = 2, Codigo = "TAC-001", Nome = "Taça Vinho", Categoria = "Taças", EstoqueTotal = 80, Alugado = 0, ValorDiaria = 4.00m }
+                new Item { Id = 1, Code = "LOU-001", Name = "Prato Raso", Category = "Louças", TotalStock = 100, RentedQuantity = 20, DailyRate = 3.50m },
+                new Item { Id = 2, Code = "TAC-001", Name = "Taça Vinho", Category = "Taças", TotalStock = 80, RentedQuantity = 0, DailyRate = 4.00m }
             };
 
             _repositoryMock.Setup(r => r.GetAllAsync(null, null)).ReturnsAsync(items);
@@ -39,14 +39,14 @@ namespace BuffetRental.Tests.Services
             Assert.Equal(2, result.Count());
             var first = result.First();
             Assert.Equal(1, first.Id);
-            Assert.Equal(80, first.Disponivel); // 100 - 20
+            Assert.Equal(80, first.AvailableQuantity); // 100 - 20
         }
 
         [Fact]
         public async Task GetByIdAsync_ExistingId_ReturnsItem()
         {
             // Arrange
-            var item = new Item { Id = 10, Codigo = "MES-001", Nome = "Mesa Redonda", Categoria = "Mobiliário", EstoqueTotal = 15, Alugado = 5, ValorDiaria = 25.00m };
+            var item = new Item { Id = 10, Code = "MES-001", Name = "Mesa Redonda", Category = "Mobiliário", TotalStock = 15, RentedQuantity = 5, DailyRate = 25.00m };
             _repositoryMock.Setup(r => r.GetByIdAsync(10)).ReturnsAsync(item);
 
             // Act
@@ -55,8 +55,8 @@ namespace BuffetRental.Tests.Services
             // Assert
             Assert.NotNull(result);
             Assert.Equal(10, result.Id);
-            Assert.Equal("MES-001", result.Codigo);
-            Assert.Equal(10, result.Disponivel);
+            Assert.Equal("MES-001", result.Code);
+            Assert.Equal(10, result.AvailableQuantity);
         }
 
         [Fact]
@@ -76,15 +76,15 @@ namespace BuffetRental.Tests.Services
             // Arrange
             var dto = new ItemCreateDto
             {
-                Codigo = "LOU-002",
-                Nome = "Prato Fundo",
-                Categoria = "Louças",
-                EstoqueTotal = 150,
-                ValorDiaria = 3.20m,
-                Descricao = "Prato de porcelana funda"
+                Code = "LOU-002",
+                Name = "Prato Fundo",
+                Category = "Louças",
+                TotalStock = 150,
+                DailyRate = 3.20m,
+                Description = "Prato de porcelana funda"
             };
 
-            _repositoryMock.Setup(r => r.ExistsCodigoAsync("LOU-002", null)).ReturnsAsync(false);
+            _repositoryMock.Setup(r => r.ExistsCodeAsync("LOU-002", null)).ReturnsAsync(false);
             _repositoryMock.Setup(r => r.AddAsync(It.IsAny<Item>()))
                 .ReturnsAsync((Item i) =>
                 {
@@ -98,25 +98,25 @@ namespace BuffetRental.Tests.Services
             // Assert
             Assert.NotNull(result);
             Assert.Equal(1, result.Id);
-            Assert.Equal("LOU-002", result.Codigo);
-            Assert.Equal(150, result.Disponivel);
-            _repositoryMock.Verify(r => r.AddAsync(It.Is<Item>(i => i.Codigo == "LOU-002")), Times.Once);
+            Assert.Equal("LOU-002", result.Code);
+            Assert.Equal(150, result.AvailableQuantity);
+            _repositoryMock.Verify(r => r.AddAsync(It.Is<Item>(i => i.Code == "LOU-002")), Times.Once);
         }
 
         [Fact]
-        public async Task CreateAsync_DuplicateCodigo_ThrowsConflictException()
+        public async Task CreateAsync_DuplicateCode_ThrowsConflictException()
         {
             // Arrange
             var dto = new ItemCreateDto
             {
-                Codigo = "LOU-001",
-                Nome = "Prato Raso",
-                Categoria = "Louças",
-                EstoqueTotal = 50,
-                ValorDiaria = 2.50m
+                Code = "LOU-001",
+                Name = "Prato Raso",
+                Category = "Louças",
+                TotalStock = 50,
+                DailyRate = 2.50m
             };
 
-            _repositoryMock.Setup(r => r.ExistsCodigoAsync("LOU-001", null)).ReturnsAsync(true);
+            _repositoryMock.Setup(r => r.ExistsCodeAsync("LOU-001", null)).ReturnsAsync(true);
 
             // Act & Assert
             var ex = await Assert.ThrowsAsync<ConflictException>(() => _itemService.CreateAsync(dto));
@@ -130,11 +130,11 @@ namespace BuffetRental.Tests.Services
             // Arrange - Estoque negativo
             var dto = new ItemCreateDto
             {
-                Codigo = "COD-001",
-                Nome = "Item",
-                Categoria = "Cat",
-                EstoqueTotal = -10,
-                ValorDiaria = 5.0m
+                Code = "COD-001",
+                Name = "Item",
+                Category = "Cat",
+                TotalStock = -10,
+                DailyRate = 5.0m
             };
 
             // Act & Assert
@@ -148,35 +148,35 @@ namespace BuffetRental.Tests.Services
             var existingItem = new Item
             {
                 Id = 5,
-                Codigo = "TAL-001",
-                Nome = "Garfo Antigo",
-                Categoria = "Talheres",
-                EstoqueTotal = 100,
-                Alugado = 20,
-                ValorDiaria = 1.0m
+                Code = "TAL-001",
+                Name = "Garfo Antigo",
+                Category = "Talheres",
+                TotalStock = 100,
+                RentedQuantity = 20,
+                DailyRate = 1.0m
             };
 
             var updateDto = new ItemUpdateDto
             {
-                Codigo = "TAL-001",
-                Nome = "Garfo de Mesa Inox",
-                Categoria = "Talheres",
-                EstoqueTotal = 120,
-                Alugado = 20,
-                ValorDiaria = 1.20m
+                Code = "TAL-001",
+                Name = "Garfo de Mesa Inox",
+                Category = "Talheres",
+                TotalStock = 120,
+                RentedQuantity = 20,
+                DailyRate = 1.20m
             };
 
             _repositoryMock.Setup(r => r.GetByIdAsync(5)).ReturnsAsync(existingItem);
-            _repositoryMock.Setup(r => r.ExistsCodigoAsync("TAL-001", 5)).ReturnsAsync(false);
+            _repositoryMock.Setup(r => r.ExistsCodeAsync("TAL-001", 5)).ReturnsAsync(false);
 
             // Act
             var result = await _itemService.UpdateAsync(5, updateDto);
 
             // Assert
             Assert.NotNull(result);
-            Assert.Equal("Garfo de Mesa Inox", result.Nome);
-            Assert.Equal(120, result.EstoqueTotal);
-            Assert.Equal(100, result.Disponivel); // 120 - 20
+            Assert.Equal("Garfo de Mesa Inox", result.Name);
+            Assert.Equal(120, result.TotalStock);
+            Assert.Equal(100, result.AvailableQuantity); // 120 - 20
             _repositoryMock.Verify(r => r.UpdateAsync(It.IsAny<Item>()), Times.Once);
         }
 
@@ -184,15 +184,15 @@ namespace BuffetRental.Tests.Services
         public async Task UpdateAsync_AlugadoMaiorQueEstoque_ThrowsValidationException()
         {
             // Arrange
-            var existingItem = new Item { Id = 5, Codigo = "TAL-001", EstoqueTotal = 50, Alugado = 10 };
+            var existingItem = new Item { Id = 5, Code = "TAL-001", TotalStock = 50, RentedQuantity = 10 };
             var updateDto = new ItemUpdateDto
             {
-                Codigo = "TAL-001",
-                Nome = "Garfo",
-                Categoria = "Talheres",
-                EstoqueTotal = 15,
-                Alugado = 20, // Inválido: Alugado > EstoqueTotal
-                ValorDiaria = 1.0m
+                Code = "TAL-001",
+                Name = "Garfo",
+                Category = "Talheres",
+                TotalStock = 15,
+                RentedQuantity = 20,
+                DailyRate = 1.0m
             };
 
             _repositoryMock.Setup(r => r.GetByIdAsync(5)).ReturnsAsync(existingItem);
@@ -206,7 +206,7 @@ namespace BuffetRental.Tests.Services
         public async Task DeleteAsync_ExistingItemWithoutRentals_DeletesItem()
         {
             // Arrange
-            var item = new Item { Id = 3, Codigo = "TOA-001", Nome = "Toalha Branca", EstoqueTotal = 20, Alugado = 0 };
+            var item = new Item { Id = 3, Code = "TOA-001", Name = "Toalha Branca", TotalStock = 20, RentedQuantity = 0 };
             _repositoryMock.Setup(r => r.GetByIdAsync(3)).ReturnsAsync(item);
 
             // Act
@@ -220,7 +220,7 @@ namespace BuffetRental.Tests.Services
         public async Task DeleteAsync_ItemWithActiveRentals_ThrowsConflictException()
         {
             // Arrange
-            var item = new Item { Id = 3, Codigo = "TOA-001", Nome = "Toalha Branca", EstoqueTotal = 20, Alugado = 5 };
+            var item = new Item { Id = 3, Code = "TOA-001", Name = "Toalha Branca", TotalStock = 20, RentedQuantity = 5 };
             _repositoryMock.Setup(r => r.GetByIdAsync(3)).ReturnsAsync(item);
 
             // Act & Assert

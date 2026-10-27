@@ -15,11 +15,11 @@ namespace BuffetRental.Repositories
             _context = context;
         }
 
-        public async Task<IEnumerable<Quote>> GetAllAsync(string? busca = null, QuoteStatus? status = null)
+        public async Task<IEnumerable<Quote>> GetAllAsync(string? search = null, QuoteStatus? status = null)
         {
             var query = _context.Quotes
-                .Include(q => q.Cliente)
-                .Include(q => q.Itens)
+                .Include(q => q.Client)
+                .Include(q => q.Items)
                     .ThenInclude(qi => qi.Item)
                 .AsNoTracking()
                 .AsQueryable();
@@ -29,13 +29,13 @@ namespace BuffetRental.Repositories
                 query = query.Where(q => q.Status == status.Value);
             }
 
-            if (!string.IsNullOrWhiteSpace(busca))
+            if (!string.IsNullOrWhiteSpace(search))
             {
-                var term = busca.Trim().ToLower();
+                var term = search.Trim().ToLower();
                 query = query.Where(q =>
-                    q.Numero.ToLower().Contains(term) ||
-                    (q.Evento != null && q.Evento.ToLower().Contains(term)) ||
-                    (q.Cliente != null && q.Cliente.Nome.ToLower().Contains(term))
+                    q.Number.ToLower().Contains(term) ||
+                    (q.EventName != null && q.EventName.ToLower().Contains(term)) ||
+                    (q.Client != null && q.Client.Name.ToLower().Contains(term))
                 );
             }
 
@@ -45,29 +45,29 @@ namespace BuffetRental.Repositories
         public async Task<Quote?> GetByIdAsync(long id)
         {
             return await _context.Quotes
-                .Include(q => q.Cliente)
-                .Include(q => q.Itens)
+                .Include(q => q.Client)
+                .Include(q => q.Items)
                     .ThenInclude(qi => qi.Item)
                 .FirstOrDefaultAsync(q => q.Id == id);
         }
 
-        public async Task<Quote?> GetByNumeroAsync(string numero)
+        public async Task<Quote?> GetByNumberAsync(string number)
         {
-            var num = numero.Trim().ToUpper();
+            var numTrim = number.Trim().ToUpper();
             return await _context.Quotes
-                .Include(q => q.Cliente)
-                .Include(q => q.Itens)
+                .Include(q => q.Client)
+                .Include(q => q.Items)
                     .ThenInclude(qi => qi.Item)
-                .FirstOrDefaultAsync(q => q.Numero == num);
+                .FirstOrDefaultAsync(q => q.Number.ToUpper() == numTrim);
         }
 
-        public async Task<string> GenerateNextNumeroAsync()
+        public async Task<string> GenerateNextNumberAsync()
         {
             var year = DateTime.UtcNow.Year;
             var prefix = $"ORC-{year}-";
             var existingNumbers = await _context.Quotes
-                .Where(q => q.Numero.StartsWith(prefix))
-                .Select(q => q.Numero)
+                .Where(q => q.Number.StartsWith(prefix))
+                .Select(q => q.Number)
                 .ToListAsync();
 
             var maxSeq = 0;

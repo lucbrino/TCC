@@ -5,10 +5,10 @@ namespace BuffetRental.Repositories.Interfaces
 {
     public interface IQuoteRepository
     {
-        Task<IEnumerable<Quote>> GetAllAsync(string? busca = null, QuoteStatus? status = null);
+        Task<IEnumerable<Quote>> GetAllAsync(string? search = null, QuoteStatus? status = null);
         Task<Quote?> GetByIdAsync(long id);
-        Task<Quote?> GetByNumeroAsync(string numero);
-        Task<string> GenerateNextNumeroAsync();
+        Task<Quote?> GetByNumberAsync(string number);
+        Task<string> GenerateNextNumberAsync();
         Task<Quote> AddAsync(Quote quote);
         Task UpdateAsync(Quote quote);
         Task DeleteAsync(Quote quote);

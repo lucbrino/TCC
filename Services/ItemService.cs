@@ -15,9 +15,9 @@ namespace BuffetRental.Services
             _itemRepository = itemRepository;
         }
 
-        public async Task<IEnumerable<ItemResponseDto>> GetAllAsync(string? busca = null, string? categoria = null)
+        public async Task<IEnumerable<ItemResponseDto>> GetAllAsync(string? search = null, string? category = null)
         {
-            var items = await _itemRepository.GetAllAsync(busca, categoria);
+            var items = await _itemRepository.GetAllAsync(search, category);
             return items.Select(MapToResponseDto);
         }
 
@@ -36,22 +36,22 @@ namespace BuffetRental.Services
         {
             ValidateCreateDto(dto);
 
-            var codigoNormalizado = dto.Codigo.Trim().ToUpper();
+            var normalizedCode = dto.Code.Trim().ToUpper();
 
-            if (await _itemRepository.ExistsCodigoAsync(codigoNormalizado))
+            if (await _itemRepository.ExistsCodeAsync(normalizedCode))
             {
-                throw new ConflictException($"Já existe um item cadastrado com o código '{codigoNormalizado}'.");
+                throw new ConflictException($"Já existe um item cadastrado com o código '{normalizedCode}'.");
             }
 
             var item = new Item
             {
-                Codigo = codigoNormalizado,
-                Nome = dto.Nome.Trim(),
-                Categoria = dto.Categoria.Trim(),
-                EstoqueTotal = dto.EstoqueTotal,
-                Alugado = 0,
-                ValorDiaria = dto.ValorDiaria,
-                Descricao = dto.Descricao?.Trim()
+                Code = normalizedCode,
+                Name = dto.Name.Trim(),
+                Category = dto.Category.Trim(),
+                TotalStock = dto.TotalStock,
+                RentedQuantity = 0,
+                DailyRate = dto.DailyRate,
+                Description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim()
             };
 
             var created = await _itemRepository.AddAsync(item);
@@ -60,94 +60,88 @@ namespace BuffetRental.Services
 
         public async Task<ItemResponseDto> UpdateAsync(long id, ItemUpdateDto dto)
         {
-            ValidateUpdateDto(dto);
-
-            var item = await _itemRepository.GetByIdAsync(id);
-            if (item == null)
+            var existing = await _itemRepository.GetByIdAsync(id);
+            if (existing == null)
             {
                 throw new NotFoundException($"Item com ID {id} não encontrado.");
             }
 
-            var codigoNormalizado = dto.Codigo.Trim().ToUpper();
+            ValidateUpdateDto(dto);
 
-            if (await _itemRepository.ExistsCodigoAsync(codigoNormalizado, id))
+            var normalizedCode = dto.Code.Trim().ToUpper();
+
+            if (await _itemRepository.ExistsCodeAsync(normalizedCode, id))
             {
-                throw new ConflictException($"Já existe outro item cadastrado com o código '{codigoNormalizado}'.");
+                throw new ConflictException($"Já existe outro item cadastrado com o código '{normalizedCode}'.");
             }
 
-            item.Codigo = codigoNormalizado;
-            item.Nome = dto.Nome.Trim();
-            item.Categoria = dto.Categoria.Trim();
-            item.EstoqueTotal = dto.EstoqueTotal;
-            item.Alugado = dto.Alugado;
-            item.ValorDiaria = dto.ValorDiaria;
-            item.Descricao = dto.Descricao?.Trim();
+            existing.Code = normalizedCode;
+            existing.Name = dto.Name.Trim();
+            existing.Category = dto.Category.Trim();
+            existing.TotalStock = dto.TotalStock;
+            existing.RentedQuantity = dto.RentedQuantity;
+            existing.DailyRate = dto.DailyRate;
+            existing.Description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim();
 
-            await _itemRepository.UpdateAsync(item);
-            return MapToResponseDto(item);
+            await _itemRepository.UpdateAsync(existing);
+            return MapToResponseDto(existing);
         }
 
         public async Task DeleteAsync(long id)
         {
-            var item = await _itemRepository.GetByIdAsync(id);
-            if (item == null)
+            var existing = await _itemRepository.GetByIdAsync(id);
+            if (existing == null)
             {
                 throw new NotFoundException($"Item com ID {id} não encontrado.");
             }
 
-            if (item.Alugado > 0)
+            if (existing.RentedQuantity > 0)
             {
-                throw new ConflictException("Não é possível excluir um item que possui unidades alugadas em andamento.");
+                throw new ConflictException($"Não é possível excluir o item '{existing.Name}' pois existem unidades alugadas no momento.");
             }
 
-            await _itemRepository.DeleteAsync(item);
+            await _itemRepository.DeleteAsync(existing);
         }
 
         private static void ValidateCreateDto(ItemCreateDto dto)
         {
-            if (dto == null)
-                throw new ValidationException("Os dados do item são obrigatórios.");
-
-            if (string.IsNullOrWhiteSpace(dto.Codigo))
+            if (string.IsNullOrWhiteSpace(dto.Code))
                 throw new ValidationException("O código do item é obrigatório.");
 
-            if (string.IsNullOrWhiteSpace(dto.Nome))
+            if (string.IsNullOrWhiteSpace(dto.Name))
                 throw new ValidationException("O nome do item é obrigatório.");
 
-            if (string.IsNullOrWhiteSpace(dto.Categoria))
+            if (string.IsNullOrWhiteSpace(dto.Category))
                 throw new ValidationException("A categoria do item é obrigatória.");
 
-            if (dto.EstoqueTotal < 0)
+            if (dto.TotalStock < 0)
                 throw new ValidationException("O estoque total não pode ser negativo.");
 
-            if (dto.ValorDiaria <= 0)
+            if (dto.DailyRate <= 0)
                 throw new ValidationException("O valor da diária deve ser maior que zero.");
         }
 
         private static void ValidateUpdateDto(ItemUpdateDto dto)
         {
-            if (dto == null)
-                throw new ValidationException("Os dados do item são obrigatórios.");
-
-            if (string.IsNullOrWhiteSpace(dto.Codigo))
+            if (string.IsNullOrWhiteSpace(dto.Code))
                 throw new ValidationException("O código do item é obrigatório.");
 
-            if (string.IsNullOrWhiteSpace(dto.Nome))
+            if (string.IsNullOrWhiteSpace(dto.Name))
                 throw new ValidationException("O nome do item é obrigatório.");
 
-            if (string.IsNullOrWhiteSpace(dto.Categoria))
+            if (string.IsNullOrWhiteSpace(dto.Category))
                 throw new ValidationException("A categoria do item é obrigatória.");
 
-            if (dto.EstoqueTotal < 0)
+            if (dto.TotalStock < 0)
                 throw new ValidationException("O estoque total não pode ser negativo.");
 
-            if (dto.Alugado < 0)
+            if (dto.RentedQuantity < 0)
                 throw new ValidationException("A quantidade alugada não pode ser negativa.");
 
-            if (dto.Alugado > dto.EstoqueTotal)
+            if (dto.RentedQuantity > dto.TotalStock)
                 throw new ValidationException("A quantidade alugada não pode ser superior ao estoque total.");
 
-            if (dto.ValorDiaria <= 0)
+            if (dto.DailyRate <= 0)
                 throw new ValidationException("O valor da diária deve ser maior que zero.");
         }
 
@@ -156,13 +150,13 @@ namespace BuffetRental.Services
             return new ItemResponseDto
             {
                 Id = item.Id,
-                Codigo = item.Codigo,
-                Nome = item.Nome,
-                Categoria = item.Categoria,
-                EstoqueTotal = item.EstoqueTotal,
-                Alugado = item.Alugado,
-                ValorDiaria = item.ValorDiaria,
-                Descricao = item.Descricao
+                Code = item.Code,
+                Name = item.Name,
+                Category = item.Category,
+                TotalStock = item.TotalStock,
+                RentedQuantity = item.RentedQuantity,
+                DailyRate = item.DailyRate,
+                Description = item.Description
             };
         }
     }

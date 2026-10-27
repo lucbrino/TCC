@@ -2,7 +2,6 @@ using BuffetRental.Controllers;
 using BuffetRental.DTOs;
 using BuffetRental.Exceptions;
 using BuffetRental.Services.Interfaces;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Xunit;
@@ -26,8 +25,8 @@ namespace BuffetRental.Tests.Controllers
             // Arrange
             var list = new List<ItemResponseDto>
             {
-                new() { Id = 1, Codigo = "LOU-001", Nome = "Prato Raso", Categoria = "Louças", EstoqueTotal = 50, Alugado = 10, ValorDiaria = 3.5m },
-                new() { Id = 2, Codigo = "TAC-001", Nome = "Taça", Categoria = "Taças", EstoqueTotal = 30, Alugado = 0, ValorDiaria = 4.0m }
+                new() { Id = 1, Code = "LOU-001", Name = "Prato Raso", Category = "Louças", TotalStock = 50, RentedQuantity = 10, DailyRate = 3.5m },
+                new() { Id = 2, Code = "TAC-001", Name = "Taça", Category = "Taças", TotalStock = 30, RentedQuantity = 0, DailyRate = 4.0m }
             };
             _serviceMock.Setup(s => s.GetAllAsync(null, null)).ReturnsAsync(list);
 
@@ -36,7 +35,7 @@ namespace BuffetRental.Tests.Controllers
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
-            var items = Assert.IsAssignableFrom<IEnumerable<ItemResponseDto>>(okResult.Value);
+            var items = Assert.IsType<IEnumerable<ItemResponseDto>>(okResult.Value, exactMatch: false);
             Assert.Equal(2, items.Count());
         }
 
@@ -44,7 +43,7 @@ namespace BuffetRental.Tests.Controllers
         public async Task GetById_WhenFound_ReturnsOk()
         {
             // Arrange
-            var dto = new ItemResponseDto { Id = 1, Codigo = "LOU-001", Nome = "Prato Raso" };
+            var dto = new ItemResponseDto { Id = 1, Code = "LOU-001", Name = "Prato Raso" };
             _serviceMock.Setup(s => s.GetByIdAsync(1)).ReturnsAsync(dto);
 
             // Act
@@ -60,72 +59,107 @@ namespace BuffetRental.Tests.Controllers
         public async Task GetById_WhenNotFound_ReturnsNotFound()
         {
             // Arrange
-            _serviceMock.Setup(s => s.GetByIdAsync(99)).ThrowsAsync(new NotFoundException("Item não encontrado."));
+            _serviceMock.Setup(s => s.GetByIdAsync(999)).ThrowsAsync(new NotFoundException("Item não encontrado."));
 
             // Act
-            var result = await _controller.GetById(99);
+            var result = await _controller.GetById(999);
 
             // Assert
             Assert.IsType<NotFoundObjectResult>(result);
         }
 
         [Fact]
-        public async Task Create_ValidDto_ReturnsCreated()
+        public async Task Create_WhenValid_ReturnsCreatedAtAction()
         {
             // Arrange
-            var createDto = new ItemCreateDto
+            var dto = new ItemCreateDto
             {
-                Codigo = "LOU-001",
-                Nome = "Prato",
-                Categoria = "Louças",
-                EstoqueTotal = 100,
-                ValorDiaria = 2.5m
+                Code = "LOU-001",
+                Name = "Prato Raso",
+                Category = "Louças",
+                TotalStock = 100,
+                DailyRate = 2.5m
             };
-            var responseDto = new ItemResponseDto { Id = 10, Codigo = "LOU-001", Nome = "Prato" };
-            _serviceMock.Setup(s => s.CreateAsync(createDto)).ReturnsAsync(responseDto);
+            var response = new ItemResponseDto
+            {
+                Id = 1,
+                Code = "LOU-001",
+                Name = "Prato Raso",
+                Category = "Louças",
+                TotalStock = 100,
+                DailyRate = 2.5m
+            };
+            _serviceMock.Setup(s => s.CreateAsync(dto)).ReturnsAsync(response);
 
             // Act
-            var result = await _controller.Create(createDto);
+            var result = await _controller.Create(dto);
 
             // Assert
             var createdResult = Assert.IsType<CreatedAtActionResult>(result);
-            Assert.Equal(StatusCodes.Status201Created, createdResult.StatusCode);
-            Assert.Equal(10, ((ItemResponseDto)createdResult.Value!).Id);
+            Assert.Equal(1L, createdResult.RouteValues!["id"]);
+            Assert.Equal(response, createdResult.Value);
         }
 
         [Fact]
-        public async Task Create_DuplicateCodigo_ReturnsConflict()
+        public async Task Create_WhenInvalidModel_ReturnsBadRequest()
         {
             // Arrange
-            var createDto = new ItemCreateDto { Codigo = "LOU-001", Nome = "Prato", Categoria = "Louças", EstoqueTotal = 10, ValorDiaria = 2m };
-            _serviceMock.Setup(s => s.CreateAsync(createDto)).ThrowsAsync(new ConflictException("Código já cadastrado."));
+            _controller.ModelState.AddModelError("Code", "Código é obrigatório.");
+            var dto = new ItemCreateDto();
 
             // Act
-            var result = await _controller.Create(createDto);
+            var result = await _controller.Create(dto);
 
             // Assert
-            var conflictResult = Assert.IsType<ConflictObjectResult>(result);
-            Assert.Equal(StatusCodes.Status409Conflict, conflictResult.StatusCode);
+            Assert.IsType<BadRequestObjectResult>(result);
         }
 
         [Fact]
-        public async Task Update_ValidDto_ReturnsOk()
+        public async Task Create_WhenConflict_ReturnsConflict()
         {
             // Arrange
-            var updateDto = new ItemUpdateDto { Codigo = "LOU-001", Nome = "Prato Novo", Categoria = "Louças", EstoqueTotal = 50, ValorDiaria = 3m };
-            var responseDto = new ItemResponseDto { Id = 1, Codigo = "LOU-001", Nome = "Prato Novo" };
-            _serviceMock.Setup(s => s.UpdateAsync(1, updateDto)).ReturnsAsync(responseDto);
+            var dto = new ItemCreateDto { Code = "LOU-001", Name = "Prato", Category = "Louças", TotalStock = 10, DailyRate = 1.0m };
+            _serviceMock.Setup(s => s.CreateAsync(dto)).ThrowsAsync(new ConflictException("Código duplicado."));
 
             // Act
-            var result = await _controller.Update(1, updateDto);
+            var result = await _controller.Create(dto);
+
+            // Assert
+            Assert.IsType<ConflictObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task Update_WhenValid_ReturnsOk()
+        {
+            // Arrange
+            var dto = new ItemUpdateDto { Code = "LOU-001", Name = "Prato Atualizado", Category = "Louças", TotalStock = 120, DailyRate = 3.0m };
+            var response = new ItemResponseDto { Id = 1, Code = "LOU-001", Name = "Prato Atualizado" };
+            _serviceMock.Setup(s => s.UpdateAsync(1, dto)).ReturnsAsync(response);
+
+            // Act
+            var result = await _controller.Update(1, dto);
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
-            Assert.Equal(1, ((ItemResponseDto)okResult.Value!).Id);
+            Assert.Equal(response, okResult.Value);
         }
 
         [Fact]
-        public async Task Delete_WhenSuccessful_ReturnsNoContent()
+        public async Task Update_WhenNotFound_ReturnsNotFound()
+        {
+            // Arrange
+            var dto = new ItemUpdateDto { Code = "LOU-001", Name = "Prato", Category = "Louças", TotalStock = 10, DailyRate = 1.0m };
+            _serviceMock.Setup(s => s.UpdateAsync(999, dto)).ThrowsAsync(new NotFoundException("Item não encontrado."));
+
+            // Act
+            var result = await _controller.Update(999, dto);
+
+            // Assert
+            Assert.IsType<NotFoundObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task Delete_WhenSuccess_ReturnsNoContent()
         {
             // Arrange
             _serviceMock.Setup(s => s.DeleteAsync(1)).Returns(Task.CompletedTask);
@@ -138,7 +172,20 @@ namespace BuffetRental.Tests.Controllers
         }
 
         [Fact]
-        public async Task Delete_WhenHasRentals_ReturnsConflict()
+        public async Task Delete_WhenNotFound_ReturnsNotFound()
+        {
+            // Arrange
+            _serviceMock.Setup(s => s.DeleteAsync(999)).ThrowsAsync(new NotFoundException("Item não encontrado."));
+
+            // Act
+            var result = await _controller.Delete(999);
+
+            // Assert
+            Assert.IsType<NotFoundObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task Delete_WhenConflict_ReturnsConflict()
         {
             // Arrange
             _serviceMock.Setup(s => s.DeleteAsync(1)).ThrowsAsync(new ConflictException("Item alugado."));
