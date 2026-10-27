@@ -88,3 +88,48 @@ Authorization: Bearer {{token}}
 ### 8. Excluir Cliente
 DELETE {{BuffetRental_HostAddress}}/api/clientes/1
 Authorization: Bearer {{token}}
+
+### 9. Cadastrar Item de Acervo
+POST {{BuffetRental_HostAddress}}/api/items
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "codigo": "LOU-001",
+  "nome": "Prato Raso Porcelana Branca Oxford 27cm",
+  "categoria": "Louças & Pratos",
+  "estoqueTotal": 300,
+  "valorDiaria": 3.80,
+  "descricao": "Porcelana nobre de alta resistência, acabamento liso e borda elegante."
+}
+
+### 10. Listar Todos os Itens
+GET {{BuffetRental_HostAddress}}/api/items
+Authorization: Bearer {{token}}
+
+### 11. Filtrar Itens por Categoria e Busca
+GET {{BuffetRental_HostAddress}}/api/items?categoria=Louças & Pratos&busca=Oxford
+Authorization: Bearer {{token}}
+
+### 12. Obter Item por ID
+GET {{BuffetRental_HostAddress}}/api/items/1
+Authorization: Bearer {{token}}
+
+### 13. Atualizar Item
+PUT {{BuffetRental_HostAddress}}/api/items/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "codigo": "LOU-001",
+  "nome": "Prato Raso Porcelana Branca Oxford 27cm - Linha Premium",
+  "categoria": "Louças & Pratos",
+  "estoqueTotal": 320,
+  "alugado": 0,
+  "valorDiaria": 4.00,
+  "descricao": "Porcelana nobre com acabamento impecável."
+}
+
+### 14. Excluir Item
+DELETE {{BuffetRental_HostAddress}}/api/items/1
+Authorization: Bearer {{token}}

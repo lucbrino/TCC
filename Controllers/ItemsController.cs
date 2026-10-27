@@ -1,4 +1,6 @@
-using BuffetRental.Data;
+using BuffetRental.DTOs;
+using BuffetRental.Exceptions;
+using BuffetRental.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,44 +8,117 @@ namespace BuffetRental.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Route("api/itens")]
     [Authorize]
     public class ItemsController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IItemService _itemService;
 
-        public ItemsController(AppDbContext context)
+        public ItemsController(IItemService itemService)
         {
-            _context = context;
+            _itemService = itemService;
         }
 
         [HttpGet]
-        public IActionResult GetAll()
+        [ProducesResponseType(typeof(IEnumerable<ItemResponseDto>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetAll([FromQuery] string? busca, [FromQuery] string? categoria)
         {
-            return Ok(new { message = "Waiting for database models." });
+            var result = await _itemService.GetAllAsync(busca, categoria);
+            return Ok(result);
         }
 
-        [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+        [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(ItemResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetById(long id)
         {
-            return Ok(new { message = $"Fetching item {id}" });
+            try
+            {
+                var result = await _itemService.GetByIdAsync(id);
+                return Ok(result);
+            }
+            catch (NotFoundException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
         }
 
         [HttpPost]
-        public IActionResult Create()
+        [ProducesResponseType(typeof(ItemResponseDto), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        public async Task<IActionResult> Create([FromBody] ItemCreateDto dto)
         {
-            return StatusCode(501, new { message = "Waiting for database models." });
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            try
+            {
+                var created = await _itemService.CreateAsync(dto);
+                return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+            }
+            catch (ValidationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (ConflictException ex)
+            {
+                return Conflict(new { message = ex.Message });
+            }
         }
 
-        [HttpPut("{id}")]
-        public IActionResult Update(int id)
+        [HttpPut("{id:long}")]
+        [ProducesResponseType(typeof(ItemResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        public async Task<IActionResult> Update(long id, [FromBody] ItemUpdateDto dto)
         {
-            return StatusCode(501, new { message = "Waiting for database models." });
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            try
+            {
+                var updated = await _itemService.UpdateAsync(id, dto);
+                return Ok(updated);
+            }
+            catch (NotFoundException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (ValidationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (ConflictException ex)
+            {
+                return Conflict(new { message = ex.Message });
+            }
         }
 
-        [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        [HttpDelete("{id:long}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        public async Task<IActionResult> Delete(long id)
         {
-            return StatusCode(501, new { message = "Waiting for database models." });
+            try
+            {
+                await _itemService.DeleteAsync(id);
+                return NoContent();
+            }
+            catch (NotFoundException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (ConflictException ex)
+            {
+                return Conflict(new { message = ex.Message });
+            }
         }
     }
 }
