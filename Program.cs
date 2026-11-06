@@ -65,9 +65,9 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "BuffetRental API",
+        Title = "Empório das Festas API",
         Version = "v1",
-        Description = "API for the buffet items rental system"
+        Description = "API do sistema de gestão e locação de itens para eventos e buffet — Empório das Festas"
     });
 
     // Configuration for JWT authentication in Swagger
@@ -116,7 +116,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/swagger/v1/swagger.json", "BuffetRental API v1");
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Empório das Festas API v1");
     });
 }
 

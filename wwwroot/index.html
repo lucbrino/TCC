@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Plataforma Profissional de Gestão e Aluguel de Itens para Buffet e Eventos.">
-    <title>Buffet Rental — Gestão & Locação para Buffet</title>
+    <title>Empório das Festas — Gestão & Locação para Buffet e Eventos</title>
     
     <!-- Tipografia Profissional Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                     </svg>
                 </div>
-                <h1 class="auth-title">Buffet Rental</h1>
+                <h1 class="auth-title">Empório das Festas</h1>
                 <p class="auth-subtitle">Acesso administrativo ao sistema de gestão</p>
             </div>
 
@@ -81,7 +81,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
                             </svg>
                         </div>
-                        <span>Buffet Rental</span>
+                        <span>Empório das Festas</span>
                         <span class="nav-tag">Admin</span>
                     </a>
 
@@ -678,15 +678,57 @@
                 <input type="hidden" id="quoteFormId" value="">
 
                 <div class="modal-body">
-                    <!-- Cliente & Datas -->
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="quoteClienteSelect" class="form-label">Cliente Contratante <span class="req">*</span></label>
-                            <select id="quoteClienteSelect" class="form-select" required>
-                                <option value="">Selecione o cliente...</option>
-                            </select>
+                    <!-- Seção 1: Cliente Contratante -->
+                    <div class="section-legend">1. Cliente Contratante</div>
+
+                    <!-- Card do Cliente Selecionado (aparece quando um cliente é escolhido) -->
+                    <div id="quoteSelectedClientBox" style="display: none; margin-bottom: 12px; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface); align-items: center; justify-content: space-between; gap: 12px;">
+                        <input type="hidden" id="quoteClienteId" value="">
+                        <div id="quoteSelectedClientContent"></div>
+                        <button type="button" class="btn btn-outline btn-sm" id="btnChangeQuoteClient" title="Trocar cliente contratante">
+                            Alterar Cliente
+                        </button>
+                    </div>
+
+                    <!-- Seção de Busca e Filtragem de Clientes (aparece quando nenhum cliente está selecionado) -->
+                    <div id="quoteClientSearchBox">
+                        <div class="table-toolbar" style="margin-bottom: 10px; gap: 10px;">
+                            <div class="search-box" style="flex: 1; max-width: 100%;">
+                                <div class="input-container">
+                                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                                    </svg>
+                                    <input type="text" id="inputQuoteClientSearch" class="form-input has-icon" placeholder="Buscar cliente por nome, CPF, CNPJ ou telefone..." autocomplete="off">
+                                </div>
+                            </div>
+
+                            <div class="filters-group" id="quoteClientTypeFilters">
+                                <button type="button" class="btn btn-secondary btn-sm active" data-quote-client-type="all">Todos</button>
+                                <button type="button" class="btn btn-secondary btn-sm" data-quote-client-type="PF">Pessoas Físicas (PF)</button>
+                                <button type="button" class="btn btn-secondary btn-sm" data-quote-client-type="PJ">Pessoas Jurídicas (PJ)</button>
+                            </div>
                         </div>
 
+                        <!-- Tabela de Clientes Filtrados com Seleção Rápida -->
+                        <div class="table-responsive" style="max-height: 160px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface); margin-bottom: 14px;">
+                            <table class="custom-table quote-catalog-table" style="font-size: 0.85rem; margin-bottom: 0;">
+                                <thead style="position: sticky; top: 0; background: var(--bg-surface); z-index: 2;">
+                                    <tr>
+                                        <th>Cliente</th>
+                                        <th>Documento</th>
+                                        <th>Contato / Cidade</th>
+                                        <th style="text-align: right; width: 110px;">Ação</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="quoteClientsTableBody">
+                                    <!-- Preenchido dinamicamente via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Dados do Evento e Datas -->
+                    <div class="form-row">
                         <div class="form-group">
                             <label for="quoteNomeEvento" class="form-label">Nome / Tipo do Evento</label>
                             <input type="text" id="quoteNomeEvento" class="form-input" placeholder="Ex: Casamento Beatriz & Lucas / Jantar Corporativo">
@@ -705,37 +747,62 @@
                         </div>
                     </div>
 
-                    <!-- Seção de Adição de Itens de Acervo -->
-                    <div class="section-legend">Itens do Acervo Selecionados</div>
+                    <!-- Seção de Busca e Seleção de Peças do Acervo -->
+                    <div class="section-legend">2. Seleção de Peças do Acervo</div>
 
-                    <div class="form-row-3" style="align-items: flex-end;">
-                        <div class="form-group" style="margin-bottom: 0;">
-                            <label for="quoteAddItemSelect" class="form-label">Adicionar Peça do Acervo</label>
-                            <select id="quoteAddItemSelect" class="form-select">
-                                <option value="">Escolha um item...</option>
-                            </select>
+                    <!-- Barra de Busca em Tempo Real e Filtro por Categoria (idêntico ao módulo de pessoas) -->
+                    <div class="table-toolbar" style="margin-bottom: 10px; gap: 10px;">
+                        <div class="search-box" style="flex: 1; max-width: 100%;">
+                            <div class="input-container">
+                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                                </svg>
+                                <input type="text" id="inputQuoteItemSearch" class="form-input has-icon" placeholder="Buscar peça por nome ou código (ex: taça, prato, talher, réchaud)..." autocomplete="off">
+                            </div>
                         </div>
 
-                        <div class="form-group" style="margin-bottom: 0;">
-                            <label for="quoteAddItemQtd" class="form-label">Quantidade</label>
-                            <input type="number" id="quoteAddItemQtd" class="form-input" min="1" value="10">
-                        </div>
-
-                        <div>
-                            <button type="button" class="btn btn-secondary btn-full" id="btnAddItemToQuote">
-                                + Incluir Peça
-                            </button>
+                        <div class="filters-group" id="quoteItemCategoryFilters">
+                            <button type="button" class="btn btn-secondary btn-sm active" data-quote-item-cat="all">Todas as Peças</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-quote-item-cat="Louças & Pratos">Louças</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-quote-item-cat="Taças & Copos">Taças & Copos</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-quote-item-cat="Talheres">Talheres</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-quote-item-cat="Réchauds & Prataria">Réchauds</button>
                         </div>
                     </div>
 
+                    <!-- Tabela de Itens Filtrados do Acervo com Adição Rápida -->
+                    <div class="table-responsive" style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface); margin-bottom: 14px;">
+                        <table class="custom-table quote-catalog-table" style="font-size: 0.85rem; margin-bottom: 0;">
+                            <thead style="position: sticky; top: 0; background: var(--bg-surface); z-index: 2;">
+                                <tr>
+                                    <th>Código & Peça</th>
+                                    <th>Categoria</th>
+                                    <th style="text-align: center;">Disponível</th>
+                                    <th style="text-align: right;">Diária Unit.</th>
+                                    <th style="width: 80px; text-align: center;">Qtd.</th>
+                                    <th style="text-align: right; width: 130px;">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quoteCatalogTableBody">
+                                <!-- Preenchido dinamicamente via JS conforme o usuário digita ou filtra -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Seção de Peças Selecionadas no Orçamento -->
+                    <div class="section-legend" style="display: flex; align-items: center; justify-content: space-between;">
+                        <span>3. Peças Incluídas no Orçamento</span>
+                        <span id="quoteItemsBadgeCount" class="badge badge-invoiced" style="font-size: 0.75rem;">0 itens</span>
+                    </div>
+
                     <!-- Tabela Dinâmica de Itens Selecionados no Orçamento -->
-                    <div class="table-responsive" style="margin-top: 14px;">
+                    <div class="table-responsive" style="margin-top: 8px;">
                         <table class="quote-items-table">
                             <thead>
                                 <tr>
                                     <th>Peça</th>
                                     <th>Diária Unitária</th>
-                                    <th style="width: 100px;">Qtd.</th>
+                                    <th style="width: 110px; text-align: center;">Quantidade</th>
                                     <th>Subtotal Diária</th>
                                     <th style="text-align: right; width: 60px;">Remover</th>
                                 </tr>
@@ -743,7 +810,7 @@
                             <tbody id="quoteItemsTableBody">
                                 <tr>
                                     <td colspan="5" class="text-center text-muted" style="padding: 16px;">
-                                        Nenhuma peça selecionada ainda. Adicione itens acima.
+                                        Nenhuma peça selecionada ainda. Utilize a busca acima para adicionar itens ao orçamento.
                                     </td>
                                 </tr>
                             </tbody>
@@ -786,12 +853,26 @@
                         </div>
                     </div>
                 </div>
-
-                <footer class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-close-modal="modalQuote">Cancelar</button>
-                    <button type="submit" class="btn btn-primary" id="btnSaveQuote">Salvar Orçamento</button>
-                </footer>
             </form>
+
+            <!-- Footer fixo FORA do form — sempre visível no rodapé do modal -->
+            <footer class="modal-footer">
+                <div style="flex: 1; display: flex; gap: 8px;">
+                    <!-- Ações de status (visíveis dinamicamente via JS) -->
+                    <button type="button" class="btn btn-outline btn-sm" id="btnQuoteReject" style="display: none;" title="Marcar orçamento como recusado pelo cliente">
+                        ✕ Recusar Proposta
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnQuoteApprove" style="display: none;" title="Marcar orçamento como aprovado pelo cliente">
+                        ✓ Aprovar Proposta
+                    </button>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn btn-secondary" data-close-modal="modalQuote">Cancelar</button>
+                    <button type="submit" form="formQuote" class="btn btn-primary" id="btnSaveQuote">
+                        Salvar Orçamento
+                    </button>
+                </div>
+            </footer>
         </div>
     </div>
 

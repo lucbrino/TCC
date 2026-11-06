@@ -1,4 +1,4 @@
-# BuffetRental — Buffet Items Rental System (Simple Monolith)
+# Empório das Festas — Sistema de Gestão e Locação de Buffet (Simple Monolith)
 
 Backend in C# (ASP.NET Core Web API) for managing the rental of buffet items.
 This architecture has been simplified to facilitate development, consisting of a single Web API project.

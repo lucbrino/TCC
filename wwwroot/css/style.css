@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Buffet Rental — Design System Profissional & Neutro (Monocromático / Grayscale)
+   Empório das Festas — Design System Profissional & Neutro (Monocromático / Grayscale)
    Focado em Estrutura, Ergonomia, Tipografia e Hierarquia de Dados.
    ========================================================================== */
 
@@ -891,12 +891,21 @@ p, span, label, input, button, table {
     transform: scale(1);
 }
 
+.modal-dialog form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
 .modal-header {
     padding: 18px 24px;
     border-bottom: 1px solid var(--border-color);
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-shrink: 0;
 }
 
 .modal-title {
@@ -909,11 +918,13 @@ p, span, label, input, button, table {
     border: none;
     cursor: pointer;
     color: var(--neutral-400);
-    padding: 4px;
+    padding: 6px 10px;
     border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
+    font-size: 1.1rem;
+    line-height: 1;
 }
 
 .modal-close-btn:hover {
@@ -925,6 +936,7 @@ p, span, label, input, button, table {
     padding: 24px;
     overflow-y: auto;
     flex: 1;
+    min-height: 0;
 }
 
 .modal-footer {
@@ -935,6 +947,7 @@ p, span, label, input, button, table {
     justify-content: flex-end;
     gap: 10px;
     background: var(--neutral-50);
+    flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -960,6 +973,16 @@ p, span, label, input, button, table {
 .quote-items-table td {
     padding: 10px 12px;
     border-bottom: 1px solid var(--border-subtle);
+}
+
+.quote-catalog-table th,
+.quote-catalog-table td {
+    padding: 8px 10px !important;
+    vertical-align: middle !important;
+}
+
+.quote-catalog-table tbody tr:hover {
+    background: var(--neutral-50);
 }
 
 .quote-summary-box {
@@ -1071,53 +1094,200 @@ p, span, label, input, button, table {
 }
 
 .contract-signatures {
-    margin-top: 40px;
+    margin-top: 24px;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 40px;
+    gap: 48px;
     text-align: center;
 }
 
+.sig-box {
+    display: flex;
+    flex-direction: column;
+}
+
+.sig-space {
+    height: 70px; /* Área em branco dedicada para a caneta/assinatura física */
+}
+
 .sig-line {
-    border-top: 1px solid #000;
+    border-top: 1.5px solid #000;
     padding-top: 6px;
     font-size: 12px;
     font-weight: 600;
 }
 
 /* Regras de Impressão */
-@media print {
-    body {
-        background: #fff !important;
-        color: #000 !important;
-    }
+@page {
+    size: A4 portrait;
+    margin: 12mm 15mm;
+}
 
-    .top-navbar, .page-header, .header-actions, .modal-footer, .modal-close-btn, .toast-container, .btn, #authWrapper {
+@media print {
+    /* 1. Elementos que NUNCA devem ser impressos */
+    .top-navbar,
+    .page-header,
+    .header-actions,
+    .modal-header,
+    .modal-footer,
+    .modal-close-btn,
+    .toast-container,
+    .btn,
+    #authWrapper,
+    #toastContainer,
+    .modal-backdrop:not(#modalContract),
+    .modal-backdrop:not(.open) {
         display: none !important;
     }
 
-    .modal-backdrop {
+    /* 2. Quando o contrato estiver aberto ou sendo impresso, oculta TODO o painel de controle */
+    body.modal-contract-open #dashboardWrapper,
+    body.printing-contract #dashboardWrapper,
+    body:has(#modalContract.open) #dashboardWrapper {
+        display: none !important;
+    }
+
+    /* 3. Reset do corpo da página para impressão limpa em folha A4 */
+    html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    /* 4. Comportamento do modal de contrato na impressão */
+    #modalContract.open {
         position: static !important;
+        display: block !important;
         background: transparent !important;
         padding: 0 !important;
-        display: block !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
         opacity: 1 !important;
     }
 
-    .modal-dialog {
+    #modalContract.open .modal-dialog {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
         box-shadow: none !important;
         border: none !important;
+        border-radius: 0 !important;
+        width: 100% !important;
         max-width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
+        transform: none !important;
+        overflow: visible !important;
+        max-height: none !important;
+        height: auto !important;
     }
 
-    .modal-body {
+    #modalContract.open .modal-body {
         padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        max-height: none !important;
+        height: auto !important;
+        background: #ffffff !important;
     }
 
+    /* 5. Documento do contrato (A4) */
     .contract-document {
         padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt !important;
+        line-height: 1.4 !important;
+    }
+
+    .contract-header {
+        border-bottom: 2px solid #000000 !important;
+        padding-bottom: 12px !important;
+        margin-bottom: 16px !important;
+    }
+
+    .contract-section {
+        margin-bottom: 16px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .contract-section-title {
+        background: #f1f5f9 !important;
+        color: #000000 !important;
+        border-left: 3px solid #000000 !important;
+        font-weight: 700 !important;
+        padding: 4px 8px !important;
+        font-size: 10.5pt !important;
+    }
+
+    .contract-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        margin-top: 8px !important;
+        font-size: 10pt !important;
+    }
+
+    .contract-table th,
+    .contract-table td {
+        border: 1px solid #94a3b8 !important;
+        padding: 6px 8px !important;
+        color: #000000 !important;
+    }
+
+    .contract-table th {
+        background: #f8fafc !important;
+        font-weight: 700 !important;
+    }
+
+    .contract-table tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .contract-terms {
+        font-size: 9pt !important;
+        line-height: 1.35 !important;
+        color: #334155 !important;
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 8px 10px !important;
+        margin: 12px 0 8px 0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .contract-signatures {
+        margin-top: 20px !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 48px !important;
+        text-align: center !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .sig-space {
+        height: 75px !important; /* Espaço amplo (~2,5 cm) reservado para a assinatura física / rubrica */
+        display: block !important;
+    }
+
+    .sig-line {
+        border-top: 1.5px solid #000000 !important;
+        padding-top: 6px !important;
+        font-weight: 600 !important;
+        font-size: 10pt !important;
     }
 }
 

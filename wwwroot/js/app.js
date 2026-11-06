@@ -1,5 +1,5 @@
 /**
- * Buffet Rental — Sistema de Gestão e Locação de Itens para Buffet
+ * Empório das Festas — Sistema de Gestão e Locação de Itens para Buffet e Eventos
  * Lógica Completa da Plataforma SPA:
  * - Autenticação JWT com fallback de teste
  * - Dashboard com métricas em tempo real
@@ -42,19 +42,13 @@ const App = {
     // 1. CARREGAMENTO & DADOS DE DEMONSTRAÇÃO (SEED DATA)
     // =========================================================================
     loadInitialData() {
-        const storedClients = localStorage.getItem('buffet_clients');
-        const storedItems = localStorage.getItem('buffet_items');
-        const storedQuotes = localStorage.getItem('buffet_quotes');
-        const storedInvoices = localStorage.getItem('buffet_invoices');
-
-        if (storedClients && storedItems && storedQuotes && storedInvoices) {
-            this.state.clients = JSON.parse(storedClients);
-            this.state.items = JSON.parse(storedItems);
-            this.state.quotes = JSON.parse(storedQuotes);
-            this.state.invoices = JSON.parse(storedInvoices);
-        } else {
-            this.resetDemoData(false);
-        }
+        // Carrega dados persistidos do localStorage. Se não houver dados salvos,
+        // inicia com arrays vazios — o usuário começa do zero sem dados fictícios.
+        // Para fins de demonstração, use o botão "Restaurar Dados de Demo".
+        this.state.clients  = JSON.parse(localStorage.getItem('buffet_clients')  || '[]');
+        this.state.items    = JSON.parse(localStorage.getItem('buffet_items')    || '[]');
+        this.state.quotes   = JSON.parse(localStorage.getItem('buffet_quotes')   || '[]');
+        this.state.invoices = JSON.parse(localStorage.getItem('buffet_invoices') || '[]');
     },
 
     saveState() {
@@ -452,29 +446,63 @@ const App = {
         if (cepInput) {
             cepInput.addEventListener('input', (e) => {
                 let v = e.target.value.replace(/\D/g, '').substring(0, 8);
-                v = v.replace(/^(\d{5})(\d)/, '$1-$2');
+                if (v.length > 5) v = v.replace(/^(\d{5})(\d)/, '$1-$2');
                 e.target.value = v;
-                if (v.replace(/\D/g, '').length === 8) {
-                    this.lookupCep(v.replace(/\D/g, ''));
+
+                const clean = v.replace(/\D/g, '');
+                if (clean.length === 8 && clean !== this._lastCep) {
+                    this._lastCep = clean;
+                    this.lookupCep(clean);
+                }
+            });
+
+            cepInput.addEventListener('blur', (e) => {
+                const clean = e.target.value.replace(/\D/g, '');
+                if (clean.length === 8 && !document.getElementById('clientCidade')?.value) {
+                    this.lookupCep(clean);
                 }
             });
         }
     },
 
-    async lookupCep(cepNumbers) {
+    async lookupCep(rawCep) {
+        const cep = (rawCep || '').replace(/\D/g, '');
+        if (cep.length !== 8) return;
+
         try {
-            const res = await fetch(`https://viacep.com.br/ws/${cepNumbers}/json/`);
-            const data = await res.json();
+            // Consulta ViaCEP
+            const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`).catch(() => null);
+            const data = res && res.ok ? await res.json() : null;
+
             if (data && !data.erro) {
-                document.getElementById('clientLogradouro').value = data.logradouro || '';
-                document.getElementById('clientCidade').value = data.localidade || '';
-                document.getElementById('clientEstado').value = data.uf || '';
-                document.getElementById('clientNumero').focus();
-                this.showToast('Endereço preenchido automaticamente via CEP!', 'success');
+                this.fillAddressFields(data.logradouro, data.localidade, data.uf);
+                return;
             }
-        } catch (e) {
-            console.warn('ViaCEP offline ou inacessível:', e);
+
+            // Contingência BrasilAPI caso ViaCEP esteja instável ou retorne erro
+            const fallbackRes = await fetch(`https://brasilapi.com.br/api/cep/v1/${cep}`).catch(() => null);
+            const fallbackData = fallbackRes && fallbackRes.ok ? await fallbackRes.json() : null;
+
+            if (fallbackData && !fallbackData.errors) {
+                this.fillAddressFields(fallbackData.street, fallbackData.city, fallbackData.state);
+                return;
+            }
+
+            this.showToast('CEP não localizado.', 'warning');
+        } catch (err) {
+            console.warn('Erro ao consultar CEP:', err);
         }
+    },
+
+    fillAddressFields(logradouro = '', cidade = '', estado = '') {
+        document.getElementById('clientLogradouro').value = logradouro || '';
+        document.getElementById('clientCidade').value = cidade || '';
+        document.getElementById('clientEstado').value = (estado || '').toUpperCase();
+
+        this.showToast('Endereço preenchido automaticamente via CEP!', 'success');
+
+        const nextFocus = logradouro ? 'clientNumero' : 'clientLogradouro';
+        document.getElementById(nextFocus)?.focus();
     },
 
     // =========================================================================
@@ -499,7 +527,12 @@ const App = {
 
         // Botão de Impressão do Contrato
         document.getElementById('btnPrintContract')?.addEventListener('click', () => {
+            document.body.classList.add('printing-contract');
             window.print();
+        });
+
+        window.addEventListener('afterprint', () => {
+            document.body.classList.remove('printing-contract');
         });
     },
 
@@ -508,6 +541,9 @@ const App = {
         if (modal) {
             modal.classList.add('open');
             modal.setAttribute('aria-hidden', 'false');
+            if (modalId === 'modalContract') {
+                document.body.classList.add('modal-contract-open');
+            }
         }
     },
 
@@ -516,6 +552,10 @@ const App = {
         if (modal) {
             modal.classList.remove('open');
             modal.setAttribute('aria-hidden', 'true');
+            if (modalId === 'modalContract') {
+                document.body.classList.remove('modal-contract-open');
+                document.body.classList.remove('printing-contract');
+            }
         }
     },
 
@@ -582,10 +622,12 @@ const App = {
         form.reset();
         document.getElementById('clientFormId').value = '';
         document.getElementById('modalClientTitle').textContent = 'Novo Cliente';
+        this._lastCep = '';
 
         if (clientId) {
             const client = this.state.clients.find(c => c.id === clientId);
             if (client) {
+                this._lastCep = (client.cep || '').replace(/\D/g, '');
                 document.getElementById('clientFormId').value = client.id;
                 document.getElementById('modalClientTitle').textContent = 'Editar Cliente';
                 this.setClientType(client.tipo || 'PF');
@@ -649,10 +691,20 @@ const App = {
     },
 
     deleteClient(id) {
-        if (confirm('Deseja realmente remover este cliente? Os orçamentos vinculados permanecerão arquivados.')) {
+        const linkedQuotes = this.state.quotes.filter(q => q.clienteId === id);
+        if (linkedQuotes.length > 0) {
+            const count = linkedQuotes.length;
+            this.showToast(`Não é possível excluir: este cliente possui ${count} ${count === 1 ? 'orçamento vinculado' : 'orçamentos vinculados'}.`, 'danger');
+            return;
+        }
+
+        const client = this.state.clients.find(c => c.id === id);
+        const nome = client ? client.nome : 'este cliente';
+
+        if (confirm(`Deseja realmente remover o cliente "${nome}"?`)) {
             this.state.clients = this.state.clients.filter(c => c.id !== id);
             this.saveState();
-            this.showToast('Cliente removido.', 'success');
+            this.showToast('Cliente removido com sucesso.', 'success');
             this.renderClients();
             this.renderDashboard();
         }
@@ -696,7 +748,7 @@ const App = {
                         <div class="table-cell-sub">${c.observacao ? this.escape(c.observacao) : 'Sem observações adicionais'}</div>
                     </td>
                     <td>
-                        <span class="badge ${c.tipo === 'PF' ? 'badge-draft' : 'badge-invoiced'}">${c.tipo}</span>
+                        ${this.getClientTypeBadge(c.tipo)}
                         <span class="badge-doc" style="margin-left: 4px;">${this.escape(c.documento)}</span>
                     </td>
                     <td>
@@ -816,13 +868,37 @@ const App = {
     },
 
     deleteItem(id) {
-        if (confirm('Deseja remover este item do acervo?')) {
+        const item = this.state.items.find(i => i.id === id);
+        const alugado = this.getItemRentedCount(id);
+        if (alugado > 0) {
+            this.showToast(`Não é possível excluir: existem ${alugado} un. da peça "${item?.nome || ''}" alugadas em contratos ativos.`, 'danger');
+            return;
+        }
+
+        const nome = item ? item.nome : 'este item';
+        if (confirm(`Deseja realmente remover a peça "${nome}" do acervo?`)) {
             this.state.items = this.state.items.filter(i => i.id !== id);
             this.saveState();
             this.showToast('Item removido do acervo.', 'success');
             this.renderItems();
             this.renderDashboard();
         }
+    },
+
+    getItemRentedCount(itemId, excludeQuoteId = null) {
+        // Soma as quantidades deste item em todos os orçamentos ativos (Aprovados ou Faturados)
+        return this.state.quotes
+            .filter(q => (q.status === 'Approved' || q.status === 'Invoiced') && q.id !== excludeQuoteId)
+            .reduce((acc, q) => {
+                const found = q.itens?.find(it => it.itemId === itemId);
+                return acc + (found ? found.qtd : 0);
+            }, 0);
+    },
+
+    getItemAvailable(item, excludeQuoteId = null) {
+        if (!item) return 0;
+        const rented = this.getItemRentedCount(item.id, excludeQuoteId);
+        return Math.max(0, item.estoqueTotal - rented);
     },
 
     renderItems() {
@@ -851,7 +927,8 @@ const App = {
         }
 
         tbody.innerHTML = list.map(item => {
-            const disponivel = Math.max(0, item.estoqueTotal - item.alugado);
+            const alugado = this.getItemRentedCount(item.id);
+            const disponivel = Math.max(0, item.estoqueTotal - alugado);
             return `
                 <tr>
                     <td>
@@ -865,10 +942,10 @@ const App = {
                         <span class="badge badge-draft">${this.escape(item.categoria)}</span>
                     </td>
                     <td><strong>${item.estoqueTotal}</strong> un.</td>
-                    <td style="color: var(--neutral-600);">${item.alugado} un.</td>
+                    <td style="color: var(--neutral-600);">${alugado} un.</td>
                     <td>
                         <span class="badge ${disponivel > 0 ? 'badge-approved' : 'badge-rejected'}">
-                            ${disponivel} un. livres
+                            ${disponivel > 0 ? `${disponivel} un. livres` : '0 un. (Esgotado)'}
                         </span>
                     </td>
                     <td>
@@ -895,12 +972,10 @@ const App = {
     setupQuotesModule() {
         const btnNew = document.getElementById('btnOpenNewQuoteModal');
         const form = document.getElementById('formQuote');
-        const btnAddItem = document.getElementById('btnAddItemToQuote');
         const searchInput = document.getElementById('inputQuoteSearch');
+        const itemSearchInput = document.getElementById('inputQuoteItemSearch');
 
         btnNew?.addEventListener('click', () => this.openQuoteModal());
-
-        btnAddItem?.addEventListener('click', () => this.addItemToCurrentQuote());
 
         form?.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -912,14 +987,59 @@ const App = {
             document.getElementById(id)?.addEventListener('input', () => this.calculateQuoteSummary());
         });
 
+        // Busca de orçamentos na tabela principal
         searchInput?.addEventListener('input', () => this.renderQuotes());
 
+        // Filtro de status de orçamentos
         document.querySelectorAll('#quoteStatusFilters button').forEach(b => {
             b.addEventListener('click', () => {
                 document.querySelectorAll('#quoteStatusFilters button').forEach(x => x.classList.remove('active'));
                 b.classList.add('active');
                 this.renderQuotes();
             });
+        });
+
+        // FILTRO DE PEÇAS NO MODAL DE ORÇAMENTO (Tempo real por digitação e categoria)
+        itemSearchInput?.addEventListener('input', () => this.renderQuoteCatalogTable());
+
+        document.querySelectorAll('#quoteItemCategoryFilters button').forEach(b => {
+            b.addEventListener('click', () => {
+                document.querySelectorAll('#quoteItemCategoryFilters button').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                this.renderQuoteCatalogTable();
+            });
+        });
+
+        // FILTRO DE CLIENTES NO MODAL DE ORÇAMENTO (Tempo real por digitação e tipo PF/PJ)
+        const clientSearchInput = document.getElementById('inputQuoteClientSearch');
+        clientSearchInput?.addEventListener('input', () => this.renderQuoteClientsTable());
+
+        document.querySelectorAll('#quoteClientTypeFilters button').forEach(b => {
+            b.addEventListener('click', () => {
+                document.querySelectorAll('#quoteClientTypeFilters button').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                this.renderQuoteClientsTable();
+            });
+        });
+
+        // Botão para trocar o cliente já selecionado
+        document.getElementById('btnChangeQuoteClient')?.addEventListener('click', () => this.clearQuoteClient());
+
+        // Botões de Aprovar / Recusar no rodapé do modal de orçamento
+        document.getElementById('btnQuoteApprove')?.addEventListener('click', () => {
+            const id = parseInt(document.getElementById('quoteFormId').value);
+            if (id) {
+                this.updateQuoteStatus(id, 'Approved');
+                this.closeModal('modalQuote');
+            }
+        });
+
+        document.getElementById('btnQuoteReject')?.addEventListener('click', () => {
+            const id = parseInt(document.getElementById('quoteFormId').value);
+            if (id) {
+                this.updateQuoteStatus(id, 'Rejected');
+                this.closeModal('modalQuote');
+            }
         });
     },
 
@@ -929,65 +1049,234 @@ const App = {
         document.getElementById('quoteFormId').value = '';
         this.state.currentQuoteItems = [];
 
-        // Preencher dropdown de clientes
-        const clientSelect = document.getElementById('quoteClienteSelect');
-        clientSelect.innerHTML = '<option value="">Selecione o cliente...</option>' +
-            this.state.clients.map(c => `<option value="${c.id}">${this.escape(c.nome)} (${c.tipo}: ${c.documento})</option>`).join('');
+        // Limpar campo de busca de itens e resetar filtro de categoria para "Todas"
+        const itemSearch = document.getElementById('inputQuoteItemSearch');
+        if (itemSearch) itemSearch.value = '';
+        document.querySelectorAll('#quoteItemCategoryFilters button').forEach(x => x.classList.remove('active'));
+        document.querySelector('#quoteItemCategoryFilters [data-quote-item-cat="all"]')?.classList.add('active');
 
-        // Preencher dropdown de itens de acervo
-        const itemSelect = document.getElementById('quoteAddItemSelect');
-        itemSelect.innerHTML = '<option value="">Escolha um item...</option>' +
-            this.state.items.map(i => `<option value="${i.id}">${this.escape(i.codigo)} - ${this.escape(i.nome)} (${this.formatBrl(i.valorDiaria)}/dia)</option>`).join('');
-
-        // Datas padrão (Hoje e 2 dias depois)
-        const today = new Date().toISOString().split('T')[0];
-        const nextTwoDays = new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0];
-        document.getElementById('quoteDataInicio').value = today;
-        document.getElementById('quoteDataFim').value = nextTwoDays;
-
-        if (preSelectedClientId) {
-            clientSelect.value = preSelectedClientId;
-        }
+        // Botões de status do rodapé (Aprovar / Recusar)
+        const btnApprove = document.getElementById('btnQuoteApprove');
+        const btnReject  = document.getElementById('btnQuoteReject');
 
         if (quoteId) {
             const q = this.state.quotes.find(x => x.id === quoteId);
             if (q) {
                 document.getElementById('quoteFormId').value = q.id;
                 document.getElementById('modalQuoteTitle').textContent = `Editar Orçamento #${q.numero}`;
-                clientSelect.value = q.clienteId;
+                this.selectQuoteClient(q.clienteId);
                 document.getElementById('quoteNomeEvento').value = q.evento || '';
                 document.getElementById('quoteDataInicio').value = q.dataInicio;
                 document.getElementById('quoteDataFim').value = q.dataFim;
                 document.getElementById('quoteFrete').value = (q.frete || 0).toFixed(2);
                 document.getElementById('quoteDesconto').value = (q.desconto || 0).toFixed(2);
                 this.state.currentQuoteItems = [...q.itens];
+
+                const isPending = q.status === 'Pending';
+                if (btnApprove) btnApprove.style.display = isPending ? '' : 'none';
+                if (btnReject)  btnReject.style.display  = isPending ? '' : 'none';
             }
         } else {
             document.getElementById('modalQuoteTitle').textContent = 'Elaboração de Orçamento de Buffet';
+            if (preSelectedClientId) {
+                this.selectQuoteClient(preSelectedClientId);
+            } else {
+                this.clearQuoteClient();
+            }
+            if (btnApprove) btnApprove.style.display = 'none';
+            if (btnReject)  btnReject.style.display  = 'none';
+
+            // Datas padrão para novo orçamento (Hoje e 2 dias depois)
+            document.getElementById('quoteDataInicio').value = new Date().toISOString().split('T')[0];
+            document.getElementById('quoteDataFim').value = new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0];
         }
 
+        this.renderQuoteCatalogTable();
         this.renderQuoteItemsTable();
         this.calculateQuoteSummary();
         this.openModal('modalQuote');
     },
 
-    addItemToCurrentQuote() {
-        const itemSelect = document.getElementById('quoteAddItemSelect');
-        const qtdInput = document.getElementById('quoteAddItemQtd');
+    renderQuoteClientsTable() {
+        const tbody = document.getElementById('quoteClientsTableBody');
+        if (!tbody) return;
 
-        const itemId = parseInt(itemSelect.value);
-        const qtd = parseInt(qtdInput.value) || 0;
+        const term = document.getElementById('inputQuoteClientSearch')?.value.toLowerCase().trim() || '';
+        const activeType = document.querySelector('#quoteClientTypeFilters button.active')?.getAttribute('data-quote-client-type') || 'all';
 
-        if (!itemId || qtd <= 0) {
-            this.showToast('Selecione um item e informe uma quantidade válida.', 'danger');
+        const filtered = this.state.clients.filter(c => {
+            const matchesType = (activeType === 'all') || (c.tipo === activeType);
+            if (!matchesType) return false;
+
+            if (!term) return true;
+            return c.nome.toLowerCase().includes(term) ||
+                   c.documento.includes(term) ||
+                   (c.celular && c.celular.includes(term)) ||
+                   (c.email && c.email.toLowerCase().includes(term));
+        });
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" class="text-center text-muted" style="padding: 16px;">
+                        Nenhum cliente encontrado com os critérios de busca.
+                    </td>
+                </tr>
+            `;
             return;
         }
 
+        tbody.innerHTML = filtered.map(c => `
+            <tr>
+                <td>
+                    <strong>${this.escape(c.nome)}</strong>
+                </td>
+                <td>
+                    ${this.getClientTypeBadge(c.tipo)}
+                    <span class="badge-doc" style="margin-left: 4px;">${this.escape(c.documento)}</span>
+                </td>
+                <td>
+                    <span class="table-cell-sub">${this.escape(c.celular || '—')} • ${this.escape(c.cidade || '')}/${this.escape(c.estado || '')}</span>
+                </td>
+                <td style="text-align: right;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="App.selectQuoteClient(${c.id})">
+                        + Selecionar
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    },
+
+    selectQuoteClient(clientId) {
+        const client = this.state.clients.find(c => c.id === clientId);
+        if (!client) return;
+
+        document.getElementById('quoteClienteId').value = client.id;
+        document.getElementById('quoteSelectedClientContent').innerHTML = `
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <strong style="font-size: 0.95rem;">${this.escape(client.nome)}</strong>
+                ${this.getClientTypeBadge(client.tipo)}
+                <span class="badge-doc">${this.escape(client.documento)}</span>
+            </div>
+            <div class="table-cell-sub" style="margin-top: 4px;">
+                ${this.escape(client.celular || 'Sem celular')} • ${this.escape(client.cidade || '')} - ${this.escape(client.estado || '')}
+            </div>
+        `;
+
+        document.getElementById('quoteSelectedClientBox').style.display = 'flex';
+        document.getElementById('quoteClientSearchBox').style.display = 'none';
+    },
+
+    clearQuoteClient() {
+        document.getElementById('quoteClienteId').value = '';
+        document.getElementById('quoteSelectedClientBox').style.display = 'none';
+        document.getElementById('quoteClientSearchBox').style.display = 'block';
+
+        const searchInput = document.getElementById('inputQuoteClientSearch');
+        if (searchInput) searchInput.value = '';
+
+        document.querySelectorAll('#quoteClientTypeFilters button').forEach(x => x.classList.remove('active'));
+        document.querySelector('#quoteClientTypeFilters [data-quote-client-type="all"]')?.classList.add('active');
+
+        this.renderQuoteClientsTable();
+    },
+
+    renderQuoteCatalogTable() {
+        const tbody = document.getElementById('quoteCatalogTableBody');
+        if (!tbody) return;
+
+        const term = document.getElementById('inputQuoteItemSearch')?.value.toLowerCase().trim() || '';
+        const activeCategory = document.querySelector('#quoteItemCategoryFilters button.active')?.getAttribute('data-quote-item-cat') || 'all';
+
+        const filtered = this.state.items.filter(item => {
+            const matchesCategory = (activeCategory === 'all') || (item.categoria === activeCategory);
+            if (!matchesCategory) return false;
+
+            if (!term) return true;
+
+            return item.nome.toLowerCase().includes(term) ||
+                item.codigo.toLowerCase().includes(term) ||
+                item.categoria.toLowerCase().includes(term);
+        });
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center text-muted" style="padding: 20px;">
+                        Nenhuma peça do acervo encontrada com o termo "<strong>${this.escape(term)}</strong>".
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        const currentQuoteId = parseInt(document.getElementById('quoteFormId')?.value) || null;
+
+        tbody.innerHTML = filtered.map(item => {
+            const inQuote = this.state.currentQuoteItems.find(x => x.itemId === item.id);
+            const alugado = this.getItemRentedCount(item.id, currentQuoteId);
+            const disponivelGeral = Math.max(0, item.estoqueTotal - alugado);
+            const qtdNoOrcamento = inQuote ? inQuote.qtd : 0;
+            // Saldo restante que ainda pode ser adicionado neste orçamento:
+            const restante = Math.max(0, disponivelGeral - qtdNoOrcamento);
+            const isAvail = (restante > 0);
+
+            return `
+                <tr style="${inQuote ? 'background: rgba(16, 185, 129, 0.05);' : ''}">
+                    <td>
+                        <div style="font-weight: 600;">${this.escape(item.codigo)} - ${this.escape(item.nome)}</div>
+                        ${inQuote ? `<span class="badge badge-invoiced" style="font-size: 0.72rem; margin-top: 2px;">✓ ${inQuote.qtd} un. incluídas</span>` : ''}
+                    </td>
+                    <td><span class="badge badge-draft">${this.escape(item.categoria)}</span></td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 600; color: ${isAvail ? '#10b981' : '#ef4444'};">
+                            ${isAvail ? `${restante} un. livres` : '0 un. (Esgotado)'}
+                        </span>
+                    </td>
+                    <td style="text-align: right; font-weight: 600;">
+                        ${this.formatBrl(item.valorDiaria)}
+                    </td>
+                    <td style="text-align: center;">
+                        <input type="number" id="catalogQtd_${item.id}" class="form-input" min="1" max="${restante}" value="${isAvail ? Math.min(10, restante) : 0}" 
+                            ${!isAvail ? 'disabled' : ''}
+                            style="width: 70px; padding: 4px 6px; text-align: center; font-size: 0.85rem; margin: 0 auto;"
+                            onkeydown="if(event.key === 'Enter'){ event.preventDefault(); App.addCatalogItemToQuote(${item.id}); }">
+                    </td>
+                    <td style="text-align: right;">
+                        <button type="button" class="btn ${inQuote ? 'btn-outline' : 'btn-secondary'} btn-sm" 
+                            onclick="App.addCatalogItemToQuote(${item.id})" title="Adicionar peça ao orçamento"
+                            ${!isAvail ? 'disabled' : ''}>
+                            ${inQuote ? '+ Mais' : '+ Incluir'}
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    },
+
+    addCatalogItemToQuote(itemId) {
         const item = this.state.items.find(i => i.id === itemId);
         if (!item) return;
 
-        // Se já existe na lista, apenas incrementa
+        const currentQuoteId = parseInt(document.getElementById('quoteFormId')?.value) || null;
+        const disponivel = this.getItemAvailable(item, currentQuoteId);
+
+        const qtdInput = document.getElementById(`catalogQtd_${itemId}`);
+        const qtd = parseInt(qtdInput?.value) || 1;
+
+        if (qtd <= 0) {
+            this.showToast('Informe uma quantidade válida superior a zero.', 'danger');
+            return;
+        }
+
         const existing = this.state.currentQuoteItems.find(x => x.itemId === itemId);
+        const qtdAtual = existing ? existing.qtd : 0;
+
+        if (qtdAtual + qtd > disponivel) {
+            this.showToast(`Estoque insuficiente! O acervo possui apenas ${disponivel} un. disponíveis (${qtdAtual} já incluídas).`, 'danger');
+            return;
+        }
+
         if (existing) {
             existing.qtd += qtd;
         } else {
@@ -999,28 +1288,60 @@ const App = {
             });
         }
 
-        itemSelect.value = '';
-        qtdInput.value = '10';
         this.renderQuoteItemsTable();
+        this.renderQuoteCatalogTable();
         this.calculateQuoteSummary();
         this.showToast(`Adicionado: ${item.nome} (${qtd} un.)`, 'success');
+    },
+
+    updateQuoteItemQtd(itemId, newQtd) {
+        const val = parseInt(newQtd);
+        if (isNaN(val) || val <= 0) {
+            this.showToast('Quantidade inválida.', 'danger');
+            this.renderQuoteItemsTable();
+            return;
+        }
+
+        const item = this.state.items.find(i => i.id === itemId);
+        const currentQuoteId = parseInt(document.getElementById('quoteFormId')?.value) || null;
+        const disponivel = this.getItemAvailable(item, currentQuoteId);
+
+        if (val > disponivel) {
+            this.showToast(`Estoque insuficiente! Existem apenas ${disponivel} un. disponíveis desta peça no acervo.`, 'danger');
+            this.renderQuoteItemsTable();
+            return;
+        }
+
+        const quoteItem = this.state.currentQuoteItems.find(x => x.itemId === itemId);
+        if (quoteItem) {
+            quoteItem.qtd = val;
+            this.renderQuoteItemsTable();
+            this.renderQuoteCatalogTable();
+            this.calculateQuoteSummary();
+        }
     },
 
     removeQuoteItem(itemId) {
         this.state.currentQuoteItems = this.state.currentQuoteItems.filter(x => x.itemId !== itemId);
         this.renderQuoteItemsTable();
+        this.renderQuoteCatalogTable();
         this.calculateQuoteSummary();
     },
 
     renderQuoteItemsTable() {
         const tbody = document.getElementById('quoteItemsTableBody');
+        const badgeCount = document.getElementById('quoteItemsBadgeCount');
+        if (badgeCount) {
+            const count = this.state.currentQuoteItems.length;
+            badgeCount.textContent = `${count} ${count === 1 ? 'peça incluída' : 'peças incluídas'}`;
+        }
         if (!tbody) return;
 
         if (this.state.currentQuoteItems.length === 0) {
             tbody.innerHTML = `
                 <tr>
                     <td colspan="5" class="text-center text-muted" style="padding: 16px;">
-                        Nenhuma peça selecionada ainda. Adicione itens acima.
+                        Nenhuma peça selecionada ainda. Utilize a busca acima para adicionar itens ao orçamento.
                     </td>
                 </tr>
             `;
@@ -1033,10 +1354,14 @@ const App = {
                 <tr>
                     <td><strong>${this.escape(item.nome)}</strong></td>
                     <td>${this.formatBrl(item.valorDiaria)}</td>
-                    <td><strong>${item.qtd}</strong> un.</td>
-                    <td>${this.formatBrl(subtotalDiaria)} / dia</td>
+                    <td style="text-align: center;">
+                        <input type="number" class="form-input" min="1" value="${item.qtd}" 
+                            style="width: 75px; padding: 4px 6px; text-align: center; margin: 0 auto; font-size: 0.85rem;" 
+                            onchange="App.updateQuoteItemQtd(${item.itemId}, this.value)">
+                    </td>
+                    <td><strong>${this.formatBrl(subtotalDiaria)}</strong> / dia</td>
                     <td style="text-align: right;">
-                        <button type="button" class="btn btn-outline btn-sm" onclick="App.removeQuoteItem(${item.itemId})" title="Remover">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="App.removeQuoteItem(${item.itemId})" title="Remover Peça">
                             ✕
                         </button>
                     </td>
@@ -1077,7 +1402,7 @@ const App = {
         const idVal = document.getElementById('quoteFormId').value;
         const isEdit = !!idVal;
 
-        const clientId = parseInt(document.getElementById('quoteClienteSelect').value);
+        const clientId = parseInt(document.getElementById('quoteClienteId').value);
         if (!clientId) {
             this.showToast('Selecione o cliente contratante.', 'danger');
             return;
@@ -1122,6 +1447,7 @@ const App = {
         this.saveState();
         this.closeModal('modalQuote');
         this.renderQuotes();
+        this.renderItems();
         this.renderDashboard();
     },
 
@@ -1139,6 +1465,7 @@ const App = {
 
         this.saveState();
         this.renderQuotes();
+        this.renderItems();
         this.renderDashboard();
     },
 
@@ -1174,6 +1501,7 @@ const App = {
 
         this.showToast(`Fatura #${newInvoice.numero} gerada com sucesso!`, 'success');
         this.renderQuotes();
+        this.renderItems();
         this.renderInvoices();
         this.renderDashboard();
         this.switchTab('tabFaturamento');
@@ -1185,6 +1513,7 @@ const App = {
             this.saveState();
             this.showToast('Orçamento excluído.', 'success');
             this.renderQuotes();
+            this.renderItems();
             this.renderDashboard();
         }
     },
@@ -1218,12 +1547,7 @@ const App = {
         }
 
         tbody.innerHTML = list.map(q => {
-            let statusBadge = '';
-            if (q.status === 'Pending') statusBadge = '<span class="badge badge-pending">Pendente</span>';
-            else if (q.status === 'Approved') statusBadge = '<span class="badge badge-approved">✓ Aprovado</span>';
-            else if (q.status === 'Invoiced') statusBadge = '<span class="badge badge-invoiced">💳 Faturado</span>';
-            else if (q.status === 'Rejected') statusBadge = '<span class="badge badge-rejected">Recusado</span>';
-
+            const statusBadge = this.getQuoteStatusBadge(q.status);
             const totalItemsCount = q.itens.reduce((acc, cur) => acc + cur.qtd, 0);
 
             return `
@@ -1340,10 +1664,7 @@ const App = {
         }
 
         tbody.innerHTML = list.map(inv => {
-            let statusBadge = '';
-            if (inv.status === 'Open') statusBadge = '<span class="badge badge-draft">Aberta</span>';
-            else if (inv.status === 'Paid') statusBadge = '<span class="badge badge-paid">✓ Paga</span>';
-            else if (inv.status === 'Cancelled') statusBadge = '<span class="badge badge-cancelled">Cancelada</span>';
+            const statusBadge = this.getInvoiceStatusBadge(inv.status);
 
             return `
                 <tr>
@@ -1455,10 +1776,10 @@ const App = {
         area.innerHTML = `
             <div class="contract-header">
                 <div>
-                    <div class="contract-brand">BUFFET RENTAL LTDA</div>
+                    <div class="contract-brand">EMPÓRIO DAS FESTAS LTDA</div>
                     <div style="font-size: 11px; color: #475569;">
                         Locação de Materiais e Equipamentos para Eventos e Buffet<br>
-                        CNPJ: 45.678.901/0001-23 • Tel: (11) 3210-9988 • contato@buffetrental.com.br<br>
+                        CNPJ: 45.678.901/0001-23 • Tel: (11) 3210-9988 • contato@emporiodasfestas.com.br<br>
                         Av. das Nações Unidas, 14261 - Morumbi, São Paulo - SP
                     </div>
                 </div>
@@ -1558,15 +1879,17 @@ const App = {
                 3. A devolução deverá ocorrer na data aprazada. O atraso sem anuência prévia acarretará a cobrança de diárias adicionais pro rata die.
             </div>
 
-            <!-- Linhas de Assinatura -->
+            <!-- Linhas de Assinatura com espaço amplo para assinatura física -->
             <div class="contract-signatures">
-                <div>
-                    <div class="sig-line">BUFFET RENTAL LTDA (Locador)</div>
-                    <div style="font-size: 11px; color: #64748b;">Administração e Expedição</div>
+                <div class="sig-box">
+                    <div class="sig-space"></div>
+                    <div class="sig-line">EMPÓRIO DAS FESTAS LTDA (Locador)</div>
+                    <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Administração e Expedição</div>
                 </div>
-                <div>
+                <div class="sig-box">
+                    <div class="sig-space"></div>
                     <div class="sig-line">${this.escape(client.nome)} (Locatário)</div>
-                    <div style="font-size: 11px; color: #64748b;">Documento: ${this.escape(client.documento)}</div>
+                    <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Documento: ${this.escape(client.documento)}</div>
                 </div>
             </div>
         `;
@@ -1589,7 +1912,7 @@ const App = {
         document.getElementById('kpiClientsPfPj').textContent = `${clientsPf} PF • ${clientsPj} PJ`;
 
         const totalItemsStock = this.state.items.reduce((acc, i) => acc + i.estoqueTotal, 0);
-        const totalItemsRented = this.state.items.reduce((acc, i) => acc + i.alugado, 0);
+        const totalItemsRented = this.state.items.reduce((acc, i) => acc + this.getItemRentedCount(i.id), 0);
         const availRate = totalItemsStock > 0 ? Math.round(((totalItemsStock - totalItemsRented) / totalItemsStock) * 100) : 100;
 
         document.getElementById('kpiTotalItems').textContent = totalItemsStock;
@@ -1614,11 +1937,7 @@ const App = {
                 `;
             } else {
                 tableBody.innerHTML = upcoming.map(q => {
-                    let stBadge = '';
-                    if (q.status === 'Pending') stBadge = '<span class="badge badge-pending">Pendente</span>';
-                    else if (q.status === 'Approved') stBadge = '<span class="badge badge-approved">✓ Aprovado</span>';
-                    else if (q.status === 'Invoiced') stBadge = '<span class="badge badge-invoiced">💳 Faturado</span>';
-                    else stBadge = '<span class="badge badge-rejected">Recusado</span>';
+                    const stBadge = this.getQuoteStatusBadge(q.status);
 
                     return `
                         <tr>
@@ -1656,7 +1975,7 @@ const App = {
             catList.innerHTML = categories.map(cat => {
                 const itemsInCat = this.state.items.filter(i => i.categoria === cat);
                 const totalInCat = itemsInCat.reduce((acc, i) => acc + i.estoqueTotal, 0);
-                const rentedInCat = itemsInCat.reduce((acc, i) => acc + i.alugado, 0);
+                const rentedInCat = itemsInCat.reduce((acc, i) => acc + this.getItemRentedCount(i.id), 0);
                 const pct = totalInCat > 0 ? Math.round((rentedInCat / totalInCat) * 100) : 0;
 
                 return `
@@ -1685,6 +2004,29 @@ const App = {
     // =========================================================================
     // 12. UTILITÁRIOS (FORMATAÇÃO, ESCAPE, TOASTS)
     // =========================================================================
+    getQuoteStatusBadge(status) {
+        const badges = {
+            Pending: '<span class="badge badge-pending">Pendente</span>',
+            Approved: '<span class="badge badge-approved">✓ Aprovado</span>',
+            Invoiced: '<span class="badge badge-invoiced">💳 Faturado</span>',
+            Rejected: '<span class="badge badge-rejected">Recusado</span>'
+        };
+        return badges[status] || `<span class="badge">${this.escape(status)}</span>`;
+    },
+
+    getInvoiceStatusBadge(status) {
+        const badges = {
+            Open: '<span class="badge badge-draft">Aberta</span>',
+            Paid: '<span class="badge badge-paid">✓ Paga</span>',
+            Cancelled: '<span class="badge badge-cancelled">Cancelada</span>'
+        };
+        return badges[status] || `<span class="badge">${this.escape(status)}</span>`;
+    },
+
+    getClientTypeBadge(tipo) {
+        return `<span class="badge ${tipo === 'PF' ? 'badge-draft' : 'badge-invoiced'}">${tipo}</span>`;
+    },
+
     formatBrl(val) {
         return (val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     },
