@@ -6,7 +6,7 @@ namespace BuffetRental.Repositories.Interfaces
     {
         Task<IEnumerable<Item>> GetAllAsync(string? search = null, string? category = null);
         Task<Item?> GetByIdAsync(long id);
-        Task<Item?> GetByCodeAsync(string code);
+        Task<IEnumerable<string>> GetCodesByPrefixAsync(string prefix);
         Task<bool> ExistsCodeAsync(string code, long? excludeId = null);
         Task<Item> AddAsync(Item item);
         Task UpdateAsync(Item item);

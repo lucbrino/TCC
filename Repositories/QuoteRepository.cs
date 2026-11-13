@@ -51,15 +51,6 @@ namespace BuffetRental.Repositories
                 .FirstOrDefaultAsync(q => q.Id == id);
         }
 
-        public async Task<Quote?> GetByNumberAsync(string number)
-        {
-            var numTrim = number.Trim().ToUpper();
-            return await _context.Quotes
-                .Include(q => q.Client)
-                .Include(q => q.Items)
-                    .ThenInclude(qi => qi.Item)
-                .FirstOrDefaultAsync(q => q.Number.ToUpper() == numTrim);
-        }
 
         public async Task<string> GenerateNextNumberAsync()
         {

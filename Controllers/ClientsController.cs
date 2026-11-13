@@ -8,8 +8,6 @@ namespace BuffetRental.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Route("api/clientes")]
-    [Route("api/customers")]
     [Authorize]
     public class ClientsController : ControllerBase
     {
@@ -22,10 +20,9 @@ namespace BuffetRental.Controllers
 
         [HttpGet]
         [ProducesResponseType(typeof(IEnumerable<ClientResponseDto>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetAll([FromQuery] string? search, [FromQuery] string? busca = null)
+        public async Task<IActionResult> GetAll([FromQuery] string? search)
         {
-            var term = search ?? busca;
-            var result = await _clientService.GetAllAsync(term);
+            var result = await _clientService.GetAllAsync(search);
             return Ok(result);
         }
 

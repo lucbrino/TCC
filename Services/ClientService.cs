@@ -18,19 +18,19 @@ namespace BuffetRental.Services
 
         public async Task<IEnumerable<ClientResponseDto>> GetAllAsync(string? search = null)
         {
-            var customers = await _repository.GetAllAsync(search);
-            return customers.Select(ClientResponseDto.FromEntity);
+            var clients = await _repository.GetAllAsync(search);
+            return clients.Select(ClientResponseDto.FromEntity);
         }
 
         public async Task<ClientResponseDto> GetByIdAsync(long id)
         {
-            var customer = await _repository.GetByIdAsync(id);
-            if (customer == null)
+            var client = await _repository.GetByIdAsync(id);
+            if (client == null)
             {
                 throw new NotFoundException($"Cliente com ID {id} não foi encontrado.");
             }
 
-            return ClientResponseDto.FromEntity(customer);
+            return ClientResponseDto.FromEntity(client);
         }
 
         public async Task<ClientResponseDto> CreateAsync(ClientCreateDto dto)
@@ -40,9 +40,9 @@ namespace BuffetRental.Services
 
             ValidateDocuments(cleanCpf, cleanCnpj);
             ValidateBirthDate(dto.BirthDate);
-            await EnsureUniqueDocumentOnCreateAsync(cleanCpf, cleanCnpj);
+            await EnsureUniqueDocumentAsync(cleanCpf, cleanCnpj);
 
-            var customer = new Client
+            var client = new Client
             {
                 Name = dto.Name.Trim(),
                 Email = dto.Email.Trim().ToLowerInvariant(),
@@ -54,14 +54,14 @@ namespace BuffetRental.Services
                 Address = CleanOptionalText(dto.GetFormattedAddress())
             };
 
-            var created = await _repository.AddAsync(customer);
+            var created = await _repository.AddAsync(client);
             return ClientResponseDto.FromEntity(created);
         }
 
         public async Task<ClientResponseDto> UpdateAsync(long id, ClientUpdateDto dto)
         {
-            var customer = await _repository.GetByIdAsync(id);
-            if (customer == null)
+            var client = await _repository.GetByIdAsync(id);
+            if (client == null)
             {
                 throw new NotFoundException($"Cliente com ID {id} não foi encontrado.");
             }
@@ -71,30 +71,30 @@ namespace BuffetRental.Services
 
             ValidateDocuments(cleanCpf, cleanCnpj);
             ValidateBirthDate(dto.BirthDate);
-            await EnsureUniqueDocumentOnUpdateAsync(cleanCpf, cleanCnpj, id);
+            await EnsureUniqueDocumentAsync(cleanCpf, cleanCnpj, id);
 
-            customer.Name = dto.Name.Trim();
-            customer.Email = dto.Email.Trim().ToLowerInvariant();
-            customer.Phone = dto.Phone.Trim();
-            customer.Cpf = cleanCpf;
-            customer.Cnpj = cleanCnpj;
-            customer.BirthDate = dto.BirthDate;
-            customer.Notes = CleanOptionalText(dto.Notes);
-            customer.Address = CleanOptionalText(dto.GetFormattedAddress());
+            client.Name = dto.Name.Trim();
+            client.Email = dto.Email.Trim().ToLowerInvariant();
+            client.Phone = dto.Phone.Trim();
+            client.Cpf = cleanCpf;
+            client.Cnpj = cleanCnpj;
+            client.BirthDate = dto.BirthDate;
+            client.Notes = CleanOptionalText(dto.Notes);
+            client.Address = CleanOptionalText(dto.GetFormattedAddress());
 
-            await _repository.UpdateAsync(customer);
-            return ClientResponseDto.FromEntity(customer);
+            await _repository.UpdateAsync(client);
+            return ClientResponseDto.FromEntity(client);
         }
 
         public async Task DeleteAsync(long id)
         {
-            var customer = await _repository.GetByIdAsync(id);
-            if (customer == null)
+            var client = await _repository.GetByIdAsync(id);
+            if (client == null)
             {
                 throw new NotFoundException($"Cliente com ID {id} não foi encontrado.");
             }
 
-            await _repository.DeleteAsync(customer);
+            await _repository.DeleteAsync(client);
         }
 
         private static string? CleanDocument(string? doc)
@@ -143,29 +143,20 @@ namespace BuffetRental.Services
             }
         }
 
-        private async Task EnsureUniqueDocumentOnCreateAsync(string? cpf, string? cnpj)
+        private async Task EnsureUniqueDocumentAsync(string? cpf, string? cnpj, long? excludeId = null)
         {
-            if (!string.IsNullOrEmpty(cpf) && await _repository.ExistsCpfAsync(cpf))
+            var msg = excludeId.HasValue
+                ? "Já existe outro cliente cadastrado com o {0} informado."
+                : "Já existe um cliente cadastrado com o {0} informado.";
+
+            if (!string.IsNullOrEmpty(cpf) && await _repository.ExistsCpfAsync(cpf, excludeId))
             {
-                throw new ConflictException("Já existe um cliente cadastrado com o CPF informado.");
+                throw new ConflictException(string.Format(msg, "CPF"));
             }
 
-            if (!string.IsNullOrEmpty(cnpj) && await _repository.ExistsCnpjAsync(cnpj))
+            if (!string.IsNullOrEmpty(cnpj) && await _repository.ExistsCnpjAsync(cnpj, excludeId))
             {
-                throw new ConflictException("Já existe um cliente cadastrado com o CNPJ informado.");
-            }
-        }
-
-        private async Task EnsureUniqueDocumentOnUpdateAsync(string? cpf, string? cnpj, long currentId)
-        {
-            if (!string.IsNullOrEmpty(cpf) && await _repository.ExistsCpfAsync(cpf, currentId))
-            {
-                throw new ConflictException("Já existe outro cliente cadastrado com o CPF informado.");
-            }
-
-            if (!string.IsNullOrEmpty(cnpj) && await _repository.ExistsCnpjAsync(cnpj, currentId))
-            {
-                throw new ConflictException("Já existe outro cliente cadastrado com o CNPJ informado.");
+                throw new ConflictException(string.Format(msg, "CNPJ"));
             }
         }
     }

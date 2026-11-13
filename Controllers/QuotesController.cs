@@ -9,7 +9,6 @@ namespace BuffetRental.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Route("api/orcamentos")]
     [Authorize]
     public class QuotesController : ControllerBase
     {
@@ -24,11 +23,9 @@ namespace BuffetRental.Controllers
         [ProducesResponseType(typeof(IEnumerable<QuoteResponseDto>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetAll(
             [FromQuery] string? search,
-            [FromQuery] QuoteStatus? status,
-            [FromQuery] string? busca = null)
+            [FromQuery] QuoteStatus? status)
         {
-            var searchTerm = search ?? busca;
-            var result = await _quoteService.GetAllAsync(searchTerm, status);
+            var result = await _quoteService.GetAllAsync(search, status);
             return Ok(result);
         }
 

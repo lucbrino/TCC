@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using BuffetRental.DTOs;
 using BuffetRental.Exceptions;
 using BuffetRental.Models.Entities;
@@ -8,11 +9,49 @@ namespace BuffetRental.Services
 {
     public class ItemService : IItemService
     {
+        private static readonly Dictionary<string, string> CategoryPrefixMap = new(StringComparer.OrdinalIgnoreCase)
+        {
+            { "Louças & Pratos", "LOU" },
+            { "Taças & Copos", "TAC" },
+            { "Talheres", "TAL" },
+            { "Réchauds & Prataria", "REC" },
+            { "Toalhas & Tecidos", "TOA" },
+            { "Mobiliário", "MOB" },
+            { "Louças", "LOU" },
+            { "Taças", "TAC" }
+        };
+
         private readonly IItemRepository _itemRepository;
 
         public ItemService(IItemRepository itemRepository)
         {
             _itemRepository = itemRepository;
+        }
+
+        private static string GetPrefixForCategory(string category)
+        {
+            if (string.IsNullOrWhiteSpace(category)) return "ITE";
+            if (CategoryPrefixMap.TryGetValue(category.Trim(), out var prefix)) return prefix;
+            var clean = Regex.Replace(category.Trim(), @"[^a-zA-Z]", "");
+            return clean.Length >= 3 ? clean.Substring(0, 3).ToUpper() : "ITE";
+        }
+
+        private async Task<string> GetNextCodeAsync(string category)
+        {
+            var prefix = GetPrefixForCategory(category);
+            var existingCodes = await _itemRepository.GetCodesByPrefixAsync(prefix);
+
+            int maxSeq = 0;
+            foreach (var code in existingCodes)
+            {
+                var match = Regex.Match(code.Trim(), @"-(\d+)$");
+                if (match.Success && int.TryParse(match.Groups[1].Value, out int seq) && seq > maxSeq)
+                {
+                    maxSeq = seq;
+                }
+            }
+
+            return $"{prefix}-{(maxSeq + 1):D3}";
         }
 
         public async Task<IEnumerable<ItemResponseDto>> GetAllAsync(string? search = null, string? category = null)
@@ -34,6 +73,11 @@ namespace BuffetRental.Services
 
         public async Task<ItemResponseDto> CreateAsync(ItemCreateDto dto)
         {
+            if (string.IsNullOrWhiteSpace(dto.Code))
+            {
+                dto.Code = await GetNextCodeAsync(dto.Category);
+            }
+
             ValidateCreateDto(dto);
 
             var normalizedCode = dto.Code.Trim().ToUpper();
@@ -103,7 +147,7 @@ namespace BuffetRental.Services
             await _itemRepository.DeleteAsync(existing);
         }
 
-        private static void ValidateCreateDto(ItemCreateDto dto)
+        private static void ValidateCommon(ItemCreateDto dto)
         {
             if (string.IsNullOrWhiteSpace(dto.Code))
                 throw new ValidationException("O código do item é obrigatório.");
@@ -121,28 +165,17 @@ namespace BuffetRental.Services
                 throw new ValidationException("O valor da diária deve ser maior que zero.");
         }
 
+        private static void ValidateCreateDto(ItemCreateDto dto) => ValidateCommon(dto);
+
         private static void ValidateUpdateDto(ItemUpdateDto dto)
         {
-            if (string.IsNullOrWhiteSpace(dto.Code))
-                throw new ValidationException("O código do item é obrigatório.");
-
-            if (string.IsNullOrWhiteSpace(dto.Name))
-                throw new ValidationException("O nome do item é obrigatório.");
-
-            if (string.IsNullOrWhiteSpace(dto.Category))
-                throw new ValidationException("A categoria do item é obrigatória.");
-
-            if (dto.TotalStock < 0)
-                throw new ValidationException("O estoque total não pode ser negativo.");
+            ValidateCommon(dto);
 
             if (dto.RentedQuantity < 0)
                 throw new ValidationException("A quantidade alugada não pode ser negativa.");
 
             if (dto.RentedQuantity > dto.TotalStock)
                 throw new ValidationException("A quantidade alugada não pode ser superior ao estoque total.");
-
-            if (dto.DailyRate <= 0)
-                throw new ValidationException("O valor da diária deve ser maior que zero.");
         }
 
         private static ItemResponseDto MapToResponseDto(Item item)

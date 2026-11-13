@@ -303,7 +303,7 @@
                             <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                             </svg>
-                            <input type="text" id="inputClientSearch" class="form-input has-icon" placeholder="Buscar por nome, documento ou e-mail...">
+                            <input type="text" id="inputClientSearch" class="form-input has-icon" placeholder="Buscar por nome ou CPF/CNPJ...">
                         </div>
                     </div>
 
@@ -616,11 +616,6 @@
                 <div class="modal-body">
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="itemCodigo" class="form-label">Código / Referência <span class="req">*</span></label>
-                            <input type="text" id="itemCodigo" class="form-input font-mono" placeholder="Ex: TAC-001" required>
-                        </div>
-
-                        <div class="form-group">
                             <label for="itemCategoria" class="form-label">Categoria <span class="req">*</span></label>
                             <select id="itemCategoria" class="form-select" required>
                                 <option value="Louças & Pratos">Louças & Pratos</option>
@@ -631,11 +626,11 @@
                                 <option value="Mobiliário">Mobiliário</option>
                             </select>
                         </div>
-                    </div>
 
-                    <div class="form-group">
-                        <label for="itemNome" class="form-label">Descrição do Item <span class="req">*</span></label>
-                        <input type="text" id="itemNome" class="form-input" placeholder="Ex: Taça de Cristal Bordeaux para Vinho Tinto 580ml" required>
+                        <div class="form-group">
+                            <label for="itemNome" class="form-label">Descrição do Item <span class="req">*</span></label>
+                            <input type="text" id="itemNome" class="form-input" placeholder="Ex: Taça de Cristal Bordeaux para Vinho Tinto 580ml" required>
+                        </div>
                     </div>
 
                     <div class="form-row">
@@ -646,7 +641,7 @@
 
                         <div class="form-group">
                             <label for="itemValorDiaria" class="form-label">Valor da Diária (R$) <span class="req">*</span></label>
-                            <input type="number" id="itemValorDiaria" class="form-input" step="0.01" min="0.10" placeholder="Ex: 3.50" required>
+                            <input type="text" inputmode="numeric" id="itemValorDiaria" class="form-input" placeholder="0,00" required>
                         </div>
                     </div>
 
@@ -821,12 +816,12 @@
                     <div class="form-row" style="margin-top: 14px;">
                         <div class="form-group">
                             <label for="quoteFrete" class="form-label">Taxa de Logística / Frete (R$)</label>
-                            <input type="number" id="quoteFrete" class="form-input" step="0.01" min="0" value="0.00">
+                            <input type="text" inputmode="numeric" id="quoteFrete" class="form-input" placeholder="0,00">
                         </div>
 
                         <div class="form-group">
                             <label for="quoteDesconto" class="form-label">Desconto Especial (R$)</label>
-                            <input type="number" id="quoteDesconto" class="form-input" step="0.01" min="0" value="0.00">
+                            <input type="text" inputmode="numeric" id="quoteDesconto" class="form-input" placeholder="0,00">
                         </div>
                     </div>
 

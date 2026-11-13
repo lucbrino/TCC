@@ -26,7 +26,6 @@ namespace BuffetRental.Repositories
 
                 query = query.Where(c =>
                     c.Name.ToLower().Contains(term) ||
-                    c.Email.ToLower().Contains(term) ||
                     (!string.IsNullOrEmpty(cleanDoc) &&
                         ((c.Cpf != null && c.Cpf.Contains(cleanDoc)) ||
                          (c.Cnpj != null && c.Cnpj.Contains(cleanDoc))))

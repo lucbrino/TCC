@@ -9,7 +9,6 @@ namespace BuffetRental.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Route("api/faturamentos")]
     [Authorize]
     public class InvoicesController : ControllerBase
     {
@@ -24,11 +23,9 @@ namespace BuffetRental.Controllers
         [ProducesResponseType(typeof(IEnumerable<InvoiceResponseDto>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetAll(
             [FromQuery] InvoiceStatus? status,
-            [FromQuery] string? search,
-            [FromQuery] string? busca = null)
+            [FromQuery] string? search)
         {
-            var searchTerm = search ?? busca;
-            var result = await _invoiceService.GetAllAsync(status, searchTerm);
+            var result = await _invoiceService.GetAllAsync(status, search);
             return Ok(result);
         }
 

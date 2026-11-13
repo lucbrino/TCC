@@ -8,7 +8,6 @@ namespace BuffetRental.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Route("api/itens")]
     [Authorize]
     public class ItemsController : ControllerBase
     {
@@ -23,13 +22,9 @@ namespace BuffetRental.Controllers
         [ProducesResponseType(typeof(IEnumerable<ItemResponseDto>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetAll(
             [FromQuery] string? search,
-            [FromQuery] string? category,
-            [FromQuery] string? busca = null,
-            [FromQuery] string? categoria = null)
+            [FromQuery] string? category)
         {
-            var searchTerm = search ?? busca;
-            var categoryTerm = category ?? categoria;
-            var result = await _itemService.GetAllAsync(searchTerm, categoryTerm);
+            var result = await _itemService.GetAllAsync(search, category);
             return Ok(result);
         }
 

@@ -228,5 +228,33 @@ namespace BuffetRental.Tests.Services
             Assert.Contains("alugadas", ex.Message);
             _repositoryMock.Verify(r => r.DeleteAsync(It.IsAny<Item>()), Times.Never);
         }
+
+        [Fact]
+        public async Task CreateAsync_WhenCodeIsEmpty_GeneratesCodeAutomatically()
+        {
+            // Arrange
+            var dto = new ItemCreateDto
+            {
+                Code = "",
+                Name = "Nova Taça",
+                Category = "Taças & Copos",
+                TotalStock = 50,
+                DailyRate = 5.0m
+            };
+
+            _repositoryMock.Setup(r => r.GetCodesByPrefixAsync("TAC"))
+                .ReturnsAsync(new[] { "TAC-001" });
+            _repositoryMock.Setup(r => r.ExistsCodeAsync("TAC-002", null))
+                .ReturnsAsync(false);
+            _repositoryMock.Setup(r => r.AddAsync(It.IsAny<Item>()))
+                .ReturnsAsync(new Item { Id = 10, Code = "TAC-002" });
+
+            // Act
+            var result = await _itemService.CreateAsync(dto);
+
+            // Assert
+            Assert.Equal("TAC-002", result.Code);
+            _repositoryMock.Verify(r => r.AddAsync(It.Is<Item>(i => i.Code == "TAC-002")), Times.Once);
+        }
     }
 }

@@ -15,7 +15,7 @@ GET {{BuffetRental_HostAddress}}/api/auth/me
 Authorization: Bearer {{token}}
 
 ### 2. Cadastrar Cliente (com CPF e Endereço)
-POST {{BuffetRental_HostAddress}}/api/clientes
+POST {{BuffetRental_HostAddress}}/api/clients
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -35,7 +35,7 @@ Authorization: Bearer {{token}}
 }
 
 ### 3. Cadastrar Cliente (Pessoa Jurídica com CNPJ)
-POST {{BuffetRental_HostAddress}}/api/clientes
+POST {{BuffetRental_HostAddress}}/api/clients
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -54,19 +54,19 @@ Authorization: Bearer {{token}}
 }
 
 ### 4. Listar Todos os Clientes
-GET {{BuffetRental_HostAddress}}/api/clientes
+GET {{BuffetRental_HostAddress}}/api/clients
 Authorization: Bearer {{token}}
 
 ### 5. Buscar Clientes por Termo (Nome, Documento ou Email)
-GET {{BuffetRental_HostAddress}}/api/clientes?busca=Maria
+GET {{BuffetRental_HostAddress}}/api/clients?search=Maria
 Authorization: Bearer {{token}}
 
 ### 6. Buscar Cliente por ID
-GET {{BuffetRental_HostAddress}}/api/clientes/1
+GET {{BuffetRental_HostAddress}}/api/clients/1
 Authorization: Bearer {{token}}
 
 ### 7. Atualizar Cliente
-PUT {{BuffetRental_HostAddress}}/api/clientes/1
+PUT {{BuffetRental_HostAddress}}/api/clients/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -86,7 +86,7 @@ Authorization: Bearer {{token}}
 }
 
 ### 8. Excluir Cliente
-DELETE {{BuffetRental_HostAddress}}/api/clientes/1
+DELETE {{BuffetRental_HostAddress}}/api/clients/1
 Authorization: Bearer {{token}}
 
 ### 9. Cadastrar Item de Acervo
@@ -108,7 +108,7 @@ GET {{BuffetRental_HostAddress}}/api/items
 Authorization: Bearer {{token}}
 
 ### 11. Filtrar Itens por Categoria e Busca
-GET {{BuffetRental_HostAddress}}/api/items?categoria=Louças & Pratos&busca=Oxford
+GET {{BuffetRental_HostAddress}}/api/items?category=Louças & Pratos&search=Oxford
 Authorization: Bearer {{token}}
 
 ### 12. Obter Item por ID
@@ -159,7 +159,7 @@ GET {{BuffetRental_HostAddress}}/api/quotes
 Authorization: Bearer {{token}}
 
 ### 17. Filtrar Orçamentos por Status e Busca
-GET {{BuffetRental_HostAddress}}/api/quotes?status=Pending&busca=Beatriz
+GET {{BuffetRental_HostAddress}}/api/quotes?status=Pending&search=Beatriz
 Authorization: Bearer {{token}}
 
 ### 18. Obter Orçamento por ID

@@ -59,7 +59,7 @@ orleans.codegen.cs
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
-!.vscode/launch.json
+!.vscode/launch.json3
 !.vscode/extensions.json
 *.code-workspace
 
@@ -79,6 +79,11 @@ Desktop.ini
 .AppleDouble
 .LSOverride
 
+
+# Local Connection Strings and Secrets
+connectionstrings.json
+connectionstrings.*.json
+*.local.json
 
 *.md
 

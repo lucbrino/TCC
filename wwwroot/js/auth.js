@@ -108,17 +108,13 @@ const Auth = {
             headers['Authorization'] = `Bearer ${token}`;
         }
 
-        try {
-            const res = await fetch(url, { ...options, headers });
-            if (res.status === 401) {
-                this.clearSession();
-                window.dispatchEvent(new Event('auth:unauthorized'));
-                throw new Error('Sua sessão expirou.');
-            }
-            return res;
-        } catch (err) {
-            throw err;
+        const res = await fetch(url, { ...options, headers });
+        if (res.status === 401) {
+            this.clearSession();
+            window.dispatchEvent(new Event('auth:unauthorized'));
+            throw new Error('Sua sessão expirou.');
         }
+        return res;
     }
 };
 

@@ -463,6 +463,11 @@ const App = {
                 }
             });
         }
+
+        // Máscaras Monetárias (Duas casas decimais em tempo real)
+        this.maskCurrency(document.getElementById('quoteFrete'), () => this.calculateQuoteSummary());
+        this.maskCurrency(document.getElementById('quoteDesconto'), () => this.calculateQuoteSummary());
+        this.maskCurrency(document.getElementById('itemValorDiaria'));
     },
 
     async lookupCep(rawCep) {
@@ -714,18 +719,22 @@ const App = {
         const tbody = document.getElementById('clientsTableBody');
         if (!tbody) return;
 
-        const term = document.getElementById('inputClientSearch')?.value.toLowerCase() || '';
+        const term = document.getElementById('inputClientSearch')?.value.toLowerCase().trim() || '';
+        const cleanTerm = term.replace(/\D/g, '');
         const activeFilter = document.querySelector('[data-client-filter].active')?.getAttribute('data-client-filter') || 'all';
 
         let list = this.state.clients.filter(c => {
-            const matchesTerm = c.nome.toLowerCase().includes(term) ||
-                c.documento.includes(term) ||
-                c.email.toLowerCase().includes(term);
+            if (activeFilter === 'pf' && c.tipo !== 'PF') return false;
+            if (activeFilter === 'pj' && c.tipo !== 'PJ') return false;
 
-            if (!matchesTerm) return false;
-            if (activeFilter === 'pf') return c.tipo === 'PF';
-            if (activeFilter === 'pj') return c.tipo === 'PJ';
-            return true;
+            if (!term) return true;
+
+            const cleanDoc = c.documento ? c.documento.replace(/\D/g, '') : '';
+            const matchesNome = c.nome && c.nome.toLowerCase().includes(term);
+            const matchesDoc = (c.documento && c.documento.includes(term)) ||
+                               (cleanTerm.length > 0 && cleanDoc.includes(cleanTerm));
+
+            return matchesNome || matchesDoc;
         });
 
         if (list.length === 0) {
@@ -809,26 +818,55 @@ const App = {
                 this.renderItems();
             });
         });
+
+        // Selecionar ao focar para facilitar substituição de quantidade
+        document.getElementById('itemEstoqueTotal')?.addEventListener('focus', (e) => e.target.select());
+    },
+
+    getNextItemCode(categoria) {
+        const prefixMap = {
+            'Louças & Pratos': 'LOU',
+            'Taças & Copos': 'TAC',
+            'Talheres': 'TAL',
+            'Réchauds & Prataria': 'REC',
+            'Toalhas & Tecidos': 'TOA',
+            'Mobiliário': 'MOB'
+        };
+
+        const prefix = prefixMap[categoria] || (categoria ? categoria.substring(0, 3).toUpperCase() : 'ITE');
+
+        let maxSeq = 0;
+        this.state.items.forEach(it => {
+            if (!it.codigo) return;
+            const match = it.codigo.match(new RegExp(`^${prefix}-(\\d+)$`, 'i'));
+            if (match) {
+                const seq = parseInt(match[1], 10);
+                if (seq > maxSeq) maxSeq = seq;
+            }
+        });
+
+        const nextSeq = maxSeq + 1;
+        return `${prefix}-${String(nextSeq).padStart(3, '0')}`;
     },
 
     openItemModal(itemId = null) {
         const form = document.getElementById('formItem');
         form.reset();
         document.getElementById('itemFormId').value = '';
-        document.getElementById('modalItemTitle').textContent = 'Novo Item de Acervo';
 
         if (itemId) {
             const item = this.state.items.find(i => i.id === itemId);
             if (item) {
                 document.getElementById('itemFormId').value = item.id;
-                document.getElementById('modalItemTitle').textContent = 'Editar Item de Acervo';
-                document.getElementById('itemCodigo').value = item.codigo;
+                document.getElementById('modalItemTitle').textContent = `Editar Item — ${item.codigo}`;
                 document.getElementById('itemCategoria').value = item.categoria;
                 document.getElementById('itemNome').value = item.nome;
                 document.getElementById('itemEstoqueTotal').value = item.estoqueTotal;
-                document.getElementById('itemValorDiaria').value = item.valorDiaria.toFixed(2);
+                document.getElementById('itemValorDiaria').value = this.formatCurrency(item.valorDiaria);
                 document.getElementById('itemDescricaoDetalhada').value = item.descricao || '';
             }
+        } else {
+            document.getElementById('modalItemTitle').textContent = 'Novo Item de Acervo';
         }
 
         this.openModal('modalItem');
@@ -838,15 +876,20 @@ const App = {
         const idVal = document.getElementById('itemFormId').value;
         const isEdit = !!idVal;
 
+        const categoria = document.getElementById('itemCategoria').value;
         const totalEstoque = parseInt(document.getElementById('itemEstoqueTotal').value) || 0;
+
+        const existingItem = isEdit ? this.state.items.find(i => i.id === parseInt(idVal)) : null;
+        const codigo = isEdit && existingItem ? existingItem.codigo : this.getNextItemCode(categoria);
+
         const itemData = {
             id: isEdit ? parseInt(idVal) : Date.now(),
-            codigo: document.getElementById('itemCodigo').value.trim().toUpperCase(),
-            categoria: document.getElementById('itemCategoria').value,
+            codigo: codigo,
+            categoria: categoria,
             nome: document.getElementById('itemNome').value.trim(),
             estoqueTotal: totalEstoque,
-            alugado: isEdit ? (this.state.items.find(i => i.id === parseInt(idVal))?.alugado || 0) : 0,
-            valorDiaria: parseFloat(document.getElementById('itemValorDiaria').value) || 0,
+            alugado: isEdit ? (existingItem?.alugado || 0) : 0,
+            valorDiaria: this.parseCurrency(document.getElementById('itemValorDiaria').value),
             descricao: document.getElementById('itemDescricaoDetalhada').value.trim()
         };
 
@@ -982,8 +1025,8 @@ const App = {
             this.saveQuoteForm();
         });
 
-        // Recalcular quando datas ou frete mudarem
-        ['quoteDataInicio', 'quoteDataFim', 'quoteFrete', 'quoteDesconto'].forEach(id => {
+        // Recalcular quando datas mudarem
+        ['quoteDataInicio', 'quoteDataFim'].forEach(id => {
             document.getElementById(id)?.addEventListener('input', () => this.calculateQuoteSummary());
         });
 
@@ -1068,8 +1111,8 @@ const App = {
                 document.getElementById('quoteNomeEvento').value = q.evento || '';
                 document.getElementById('quoteDataInicio').value = q.dataInicio;
                 document.getElementById('quoteDataFim').value = q.dataFim;
-                document.getElementById('quoteFrete').value = (q.frete || 0).toFixed(2);
-                document.getElementById('quoteDesconto').value = (q.desconto || 0).toFixed(2);
+                document.getElementById('quoteFrete').value = this.formatCurrency(q.frete);
+                document.getElementById('quoteDesconto').value = this.formatCurrency(q.desconto);
                 this.state.currentQuoteItems = [...q.itens];
 
                 const isPending = q.status === 'Pending';
@@ -1078,6 +1121,8 @@ const App = {
             }
         } else {
             document.getElementById('modalQuoteTitle').textContent = 'Elaboração de Orçamento de Buffet';
+            document.getElementById('quoteFrete').value = '';
+            document.getElementById('quoteDesconto').value = '';
             if (preSelectedClientId) {
                 this.selectQuoteClient(preSelectedClientId);
             } else {
@@ -1239,6 +1284,7 @@ const App = {
                     <td style="text-align: center;">
                         <input type="number" id="catalogQtd_${item.id}" class="form-input" min="1" max="${restante}" value="${isAvail ? Math.min(10, restante) : 0}" 
                             ${!isAvail ? 'disabled' : ''}
+                            onfocus="this.select()"
                             style="width: 70px; padding: 4px 6px; text-align: center; font-size: 0.85rem; margin: 0 auto;"
                             onkeydown="if(event.key === 'Enter'){ event.preventDefault(); App.addCatalogItemToQuote(${item.id}); }">
                     </td>
@@ -1356,6 +1402,7 @@ const App = {
                     <td>${this.formatBrl(item.valorDiaria)}</td>
                     <td style="text-align: center;">
                         <input type="number" class="form-input" min="1" value="${item.qtd}" 
+                            onfocus="this.select()"
                             style="width: 75px; padding: 4px 6px; text-align: center; margin: 0 auto; font-size: 0.85rem;" 
                             onchange="App.updateQuoteItemQtd(${item.itemId}, this.value)">
                     </td>
@@ -1373,8 +1420,8 @@ const App = {
     calculateQuoteSummary() {
         const start = document.getElementById('quoteDataInicio').value;
         const end = document.getElementById('quoteDataFim').value;
-        const frete = parseFloat(document.getElementById('quoteFrete').value) || 0;
-        const desconto = parseFloat(document.getElementById('quoteDesconto').value) || 0;
+        const frete = this.parseCurrency(document.getElementById('quoteFrete')?.value);
+        const desconto = this.parseCurrency(document.getElementById('quoteDesconto')?.value);
 
         let dias = 1;
         if (start && end) {
@@ -2025,6 +2072,44 @@ const App = {
 
     getClientTypeBadge(tipo) {
         return `<span class="badge ${tipo === 'PF' ? 'badge-draft' : 'badge-invoiced'}">${tipo}</span>`;
+    },
+
+    formatCurrency(val) {
+        if (!val || val === 0) return '';
+        return Number(val).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    },
+
+    parseCurrency(val) {
+        if (!val) return 0;
+        if (typeof val === 'number') return val;
+        const clean = String(val).replace(/\D/g, '');
+        return clean ? (parseInt(clean, 10) / 100) : 0;
+    },
+
+    maskCurrency(input, onUpdate) {
+        if (!input) return;
+
+        input.addEventListener('input', () => {
+            const raw = input.value.replace(/\D/g, '');
+            if (!raw) {
+                input.value = '';
+            } else {
+                const cents = parseInt(raw, 10);
+                input.value = (cents / 100).toLocaleString('pt-BR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+            if (onUpdate) onUpdate();
+        });
+
+        input.addEventListener('focus', () => {
+            if (input.value === '0,00' || input.value === '0') {
+                input.value = '';
+            } else {
+                input.select();
+            }
+        });
     },
 
     formatBrl(val) {

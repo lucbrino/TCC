@@ -20,17 +20,17 @@ namespace BuffetRental.Repositories
 
             if (!string.IsNullOrWhiteSpace(category))
             {
-                var catTrim = category.Trim().ToLower();
-                query = query.Where(i => i.Category.ToLower() == catTrim);
+                var normalizedCategory = category.Trim().ToLower();
+                query = query.Where(i => i.Category.ToLower() == normalizedCategory);
             }
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var term = search.Trim().ToLower();
+                var searchTerm = search.Trim().ToLower();
                 query = query.Where(i =>
-                    i.Name.ToLower().Contains(term) ||
-                    i.Code.ToLower().Contains(term) ||
-                    (i.Description != null && i.Description.ToLower().Contains(term))
+                    i.Name.ToLower().Contains(searchTerm) ||
+                    i.Code.ToLower().Contains(searchTerm) ||
+                    (i.Description != null && i.Description.ToLower().Contains(searchTerm))
                 );
             }
 
@@ -42,10 +42,15 @@ namespace BuffetRental.Repositories
             return await _context.Items.FirstOrDefaultAsync(i => i.Id == id);
         }
 
-        public async Task<Item?> GetByCodeAsync(string code)
+
+        public async Task<IEnumerable<string>> GetCodesByPrefixAsync(string prefix)
         {
-            var codeTrim = code.Trim().ToUpper();
-            return await _context.Items.FirstOrDefaultAsync(i => i.Code.ToUpper() == codeTrim);
+            var prefixUpper = prefix.Trim().ToUpper() + "-";
+            return await _context.Items
+                .AsNoTracking()
+                .Where(i => i.Code.ToUpper().StartsWith(prefixUpper))
+                .Select(i => i.Code)
+                .ToListAsync();
         }
 
         public async Task<bool> ExistsCodeAsync(string code, long? excludeId = null)
